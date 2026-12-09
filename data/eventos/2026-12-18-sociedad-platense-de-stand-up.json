@@ -1,7 +1,7 @@
 {
     "fecha": "2026-12-18",
     "nombre_show": "Sociedad Platense de Stand Up",
-    "descripcion": "El clásico de los viernes en Tres Empanadas. Stand up con Checho Falco, Julián Dorati e invitados. Show a la gorra.",
+    "descripcion": "El clásico de los viernes en Tres Empanadas. Stand up con Checho Falco, Julián Dorati e invitados. \r\nShow agotado porque viene un grupo grande en exclusiva.",
     "hora": "21:30",
     "duracion_minutos": 90,
     "estado": "agotado",
@@ -17,7 +17,7 @@
         "Invitados"
     ],
     "dia_semana": "viernes",
-    "actualizado": "2026-11-23T01:20:27.827Z",
+    "actualizado": "2026-12-09T13:44:49.588Z",
     "creado": "2026-11-23T01:20:27.827Z",
     "id": "2026-12-18-sociedad-platense-de-stand-up"
 }
