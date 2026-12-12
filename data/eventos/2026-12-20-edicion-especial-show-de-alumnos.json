@@ -1,0 +1,24 @@
+{
+    "fecha": "2026-12-20",
+    "nombre_show": "Edición Especial — Show de Alumnos",
+    "descripcion": "Una noche especial en Tres Empanadas: suben al escenario los alumnos del taller de stand up. Nuevas voces estrenando material. Show a la gorra.",
+    "hora": "21:30",
+    "duracion_minutos": 90,
+    "estado": "activo",
+    "motivo_cancelacion": "",
+    "plantilla": "edicion-especial-alumnos",
+    "link_instagram": "",
+    "notas_internas": "",
+    "color": "violeta",
+    "flyer": "2026-12-20-edicion-especial-show-de-alumnos.jpg",
+    "elenco": [
+        "Paula",
+        "Hernán",
+        "Fede",
+        "Rubén"
+    ],
+    "dia_semana": "domingo",
+    "actualizado": "2026-12-12T22:06:48.582Z",
+    "creado": "2026-12-12T22:06:48.582Z",
+    "id": "2026-12-20-edicion-especial-show-de-alumnos"
+}
