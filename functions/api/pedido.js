@@ -37,6 +37,7 @@ export async function onRequestGet({ request, env }) {
     // La cuenta solo existe para la jornada del pedido; si ya cerró, se informa.
     const jornadaId = pedidos[0]?.jornada_id ?? j?.id;
     const cuenta = pedidos.length && jornadaId && mesa ? await cuentaDeMesa(env.DB, jornadaId, mesa) : null;
-    return json({ ok: true, abierta: !!j, jornada_id: jornadaId ?? null, jornada_actual: j?.id ?? null, pedidos, cuenta });
+    const suya = jornadaId ? await env.DB.prepare('SELECT * FROM jornadas WHERE id = ?').bind(jornadaId).first() : null;
+    return json({ ok: true, cobro_en: suya?.cobro_en ?? null, abierta: !!j, jornada_id: jornadaId ?? null, jornada_actual: j?.id ?? null, pedidos, cuenta });
   } catch (e) { return errorJson(e); }
 }

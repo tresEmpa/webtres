@@ -61,6 +61,27 @@ export async function cerrarJornada(db) {
   return j;
 }
 
+/** La última noche, si cerró hace poco y todavía se puede reabrir (antes del corte de las 6). */
+export async function jornadaReabrible(db) {
+  if (await jornadaAbierta(db)) return null;
+  const j = await db.prepare('SELECT * FROM jornadas ORDER BY id DESC LIMIT 1').first();
+  return j && j.abierta_en >= ultimoCorte() ? j : null;
+}
+
+/** Deshace un cierre apurado: sigue la misma noche, con sus pedidos y cuentas. */
+export async function reabrirJornada(db) {
+  const j = await jornadaReabrible(db);
+  if (!j) throw new ErrorPedido('no_se_puede_reabrir');
+  await db.prepare('UPDATE jornadas SET cerrada_en = NULL WHERE id = ?').bind(j.id).run();
+  return jornadaAbierta(db);
+}
+
+/** Manda la cuenta a todos los celulares de la noche que deben. Repetirlo la vuelve a mostrar. */
+export async function pedirCobro(db, jornadaId) {
+  await db.prepare('UPDATE jornadas SET cobro_en = ? WHERE id = ?').bind(ahora(), jornadaId).run();
+  return db.prepare('SELECT * FROM jornadas WHERE id = ?').bind(jornadaId).first();
+}
+
 /**
  * Resumen de una noche: por nombre, total pedido, lo marcado como pagado y lo que resta cobrar.
  * Mismo criterio que la pestaña Cuentas: lo pedido suma; de un pedido anulado, solo lo entregado.

@@ -1,9 +1,16 @@
 import {
   abrirJornada, cerrarJornada, entregarTodo, fijarEntregadas, anularPedido, pagarCuenta,
-  fijarStock, crearPedido, jornadaAbierta, cuentaDeMesa, normMesa, ErrorPedido,
+  fijarStock, crearPedido, reabrirJornada, pedirCobro, jornadaAbierta, cuentaDeMesa, normMesa, ErrorPedido,
 } from '../../_pedidos/core.js';
 import { json, errorJson, exigirPanel, secreto } from '../../_pedidos/http.js';
 import { verifyPassword, hashPassword } from '../../_lib/auth.js';
+
+/** La noche pedida (aunque ya esté cerrada) o, si no se pide ninguna, la abierta. */
+async function jornadaDe(db, id) {
+  const j = id ? await db.prepare('SELECT * FROM jornadas WHERE id = ?').bind(Number(id)).first() : await jornadaAbierta(db);
+  if (!j) throw new ErrorPedido('cerrado');
+  return j;
+}
 
 const MEDIOS = ['efectivo', 'transferencia', 'qr', 'tarjeta'];
 
@@ -16,18 +23,18 @@ export async function onRequestPost({ request, env }) {
     switch (b.tipo) {
       case 'abrir_jornada': return json({ ok: true, jornada: await abrirJornada(db) });
       case 'cerrar_jornada': return json({ ok: true, jornada: await cerrarJornada(db) });
+      case 'reabrir_jornada': return json({ ok: true, jornada: await reabrirJornada(db) });
+      case 'pedir_cobro': return json({ ok: true, jornada: await pedirCobro(db, (await jornadaDe(db, b.jornada_id)).id) });
       case 'entregar_todo': await entregarTodo(db, String(b.pedido_id)); break;
       case 'fijar_entregadas': await fijarEntregadas(db, Number(b.renglon_id), Number(b.entregadas)); break;
       case 'anular': await anularPedido(db, String(b.pedido_id)); break;
       case 'pagar': {
-        const j = await jornadaAbierta(db);
-        if (!j) throw new ErrorPedido('cerrado');
+        const j = await jornadaDe(db, b.jornada_id);
         const medio = MEDIOS.includes(b.medio) ? b.medio : null;
         return json({ ok: true, cuenta: await pagarCuenta(db, j.id, normMesa(b.mesa), medio) });
       }
       case 'cuenta': {
-        const j = await jornadaAbierta(db);
-        if (!j) throw new ErrorPedido('cerrado');
+        const j = await jornadaDe(db, b.jornada_id);
         return json({ ok: true, cuenta: await cuentaDeMesa(db, j.id, normMesa(b.mesa)) });
       }
       case 'fijar_stock': await fijarStock(db, String(b.producto_id), Number(b.stock), b.motivo === 'carga' ? 'carga' : 'ajuste'); break;

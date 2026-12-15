@@ -163,7 +163,7 @@ async function refrescar() {
 setInterval(() => { if (S.ok && document.visibilityState === 'visible') refrescar(); }, 4000);
 // Alarma repetida mientras haya pedidos sin atender mucho tiempo
 setInterval(() => {
-  if (!S.est) return;
+  if (!S.est || !S.est.jornada) return;
   const tarde = (S.est.pedidos || []).some((p) => !p.anulado_en && p.renglones.every((r) => r.entregadas === 0) && edadMin(p.creado_en) >= 5);
   if (tarde) beep(2);
 }, 25000);
@@ -181,7 +181,7 @@ function draw() {
       h('div', { class: 't' }, h('span', { class: 'dot' + (S.conectado ? '' : ' off') }), e && e.jornada ? 'Jornada abierta' : 'Cerrado'),
       !S.sonido && h('button', { class: 'pri', onclick: activarSonido }, '🔔 Activar sonido'),
       h('button', { class: 'ghost', onclick: () => (S.modal = 'pedido', S.carro = {}, modalPedido()) }, '+ Pedido'),
-      e && e.jornada ? h('button', { class: 'ghost', onclick: cerrarJornada }, 'Cerrar noche') : [h('button', { class: 'ghost', onclick: () => verResumen() }, 'Por cobrar'), h('button', { class: 'pri', onclick: () => accion({ tipo: 'abrir_jornada' }) }, 'Abrir noche')],
+      e && e.jornada ? h('button', { class: 'ghost', onclick: cerrarJornada }, 'Cerrar noche') : [h('button', { class: 'ghost', onclick: () => verResumen() }, 'Por cobrar'), e && e.ultima ? h('button', { class: 'pri', onclick: reabrirNoche }, 'Reabrir noche') : h('button', { class: 'pri', onclick: () => accion({ tipo: 'abrir_jornada' }) }, 'Abrir noche')],
     ),
     h('main', {}, !S.conectado && h('div', { class: 'aviso' }, '⚠ Sin conexión. Reintentando…'),
       S.tab === 'pedidos' ? vistaPedidos() : S.tab === 'cuentas' ? vistaCuentas() : S.tab === 'stock' ? vistaStock() : vistaCarta()),
@@ -256,7 +256,8 @@ function tarjeta(p) {
 
 function vistaCuentas() {
   const e = S.est;
-  if (!e.jornada) return h('div', { class: 'card mut' }, 'No hay noche abierta.');
+  const jor = e.jornada || e.ultima; // cerrada hace un rato: se sigue cobrando
+  if (!jor) return h('div', { class: 'card' }, h('p', { class: 'mut' }, 'No hay noche abierta.'), h('button', { class: 'pri', style: 'width:100%', onclick: () => verResumen() }, 'Ver lo que quedó por cobrar'));
   const cs = [...e.cuentas].sort((a, b) => ((a.saldo > 0) ? 0 : 1) - ((b.saldo > 0) ? 0 : 1) || String(a.mesa).localeCompare(String(b.mesa), 'es', { numeric: true }));
   const pagos = e.pagos || [];
   const por = (m) => pagos.filter((x) => x.medio === m).reduce((t, x) => t + x.monto, 0);
@@ -264,30 +265,46 @@ function vistaCuentas() {
   const otros = cobrado - por('efectivo') - por('transferencia');
   const porCobrar = cs.reduce((t, c) => t + (c.saldo || 0), 0);
   const pedidosN = e.pedidos.filter((p) => !p.anulado_en).length;
-  return h('div', {},
+  return h('div', {}, !e.jornada && h('div', { class: 'aviso' }, 'La noche está cerrada: no se vende más, pero podés seguir cobrando acá.'),
     h('div', { class: 'card' }, h('div', { class: 'mut' }, 'Resumen de la noche'),
       h('div', { class: 'resumen', style: 'margin-top:6px' },
         h('div', {}, 'Cobrado', h('b', {}, $$(cobrado)), h('span', { class: 'mut' }, 'Efectivo ' + $$(por('efectivo')) + ' · Transf. ' + $$(por('transferencia')) + (otros > 0 ? ' · Otros ' + $$(otros) : ''))),
         h('div', {}, 'Por cobrar', h('b', {}, $$(porCobrar)), h('span', { class: 'mut' }, pedidosN + ' pedidos'))),
+      porCobrar > 0 && botonCobro(jor, cs.filter((c) => c.saldo > 0).length, porCobrar),
       pagos.length > 0 && h('div', { style: 'margin-top:10px' }, h('div', { class: 'mut' }, 'Pagos (para cruzar con tu banco)'),
         [...pagos].reverse().map((x) => h('div', { class: 'row', style: 'padding:4px 0' }, h('span', {}, hora(x.creado_en) + ' · ' + x.mesa), h('span', {}, h('b', {}, $$(x.monto)), ' ', h('span', { class: 'chip ' + (x.medio === 'transferencia' ? 'warn' : 'ok') }, x.medio || '')))))),
     !cs.length && h('div', { class: 'card mut' }, 'Todavía no hay cuentas.'),
-    cs.map((c) => h('button', { class: 'card', style: 'width:100%;text-align:left;display:block', onclick: () => modalCuenta(c.mesa) },
+    cs.map((c) => h('button', { class: 'card', style: 'width:100%;text-align:left;display:block', onclick: () => modalCuenta(c.mesa, jor.id) },
       h('div', { class: 'row' }, h('div', { class: 'big' }, c.mesa), h('div', { class: 'big' }, $$(c.entregado))),
       h('div', { class: 'mut' },
         c.saldo > 0 ? h('span', { class: 'chip warn' }, (c.pagado > 0 ? 'PAGÓ ' + $$(c.pagado) + ' · ' : '') + 'DEBE ' + $$(c.saldo)) : h('span', { class: 'chip ok' }, 'PAGÓ TODO' + (c.medio ? ' · ' + c.medio : '')),
         ' ', c.pendientes ? h('span', { class: 'chip warn' }, c.pendientes + ' sin entregar') : ''))));
 }
 
-async function modalCuenta(mesa) {
-  const r = await api('/api/panel/accion', { tipo: 'cuenta', mesa });
+// Le abre la cuenta y cómo pagar a cada celular que pidió y debe.
+function botonCobro(j, cuantas, monto, despues) {
+  return h('div', { style: 'margin-top:12px' },
+    h('button', { class: 'pri', style: 'width:100%', onclick: async () => {
+      if (!confirm('Le va a aparecer la cuenta y cómo pagar a los que deben (' + cuantas + (cuantas === 1 ? ' cuenta, ' : ' cuentas, ') + $$(monto) + ').\n\nSi alguno ya te pagó, marcalo antes. ¿Mandar?')) return;
+      const r = await accion({ tipo: 'pedir_cobro', jornada_id: j.id });
+      if (r && r.ok) { toast('Cuenta enviada.'); if (despues) despues(); }
+    } }, j.cobro_en ? 'Mandar la cuenta de nuevo' : 'Mandar la cuenta a todos'),
+    j.cobro_en && h('div', { class: 'mut', style: 'margin-top:4px;text-align:center' }, 'Enviada a las ' + hora(j.cobro_en)));
+}
+
+async function reabrirNoche() {
+  if (confirm('¿Reabrir la noche? Sigue con los mismos pedidos y cuentas, y la carta vuelve a recibir pedidos.')) await accion({ tipo: 'reabrir_jornada' });
+}
+
+async function modalCuenta(mesa, jornada_id, volverAResumen) {
+  const r = await api('/api/panel/accion', { tipo: 'cuenta', mesa, jornada_id });
   if (!r.ok) return;
   const c = r.cuenta;
-  const cerrar = () => { S.modal = null; document.querySelector('.modal')?.remove(); refrescar(); };
+  const cerrar = () => { S.modal = null; document.querySelector('.modal')?.remove(); if (volverAResumen) verResumen(jornada_id); else refrescar(); };
   const pagar = async (medio) => {
     if (c.pendientes && !confirm('Hay ' + c.pendientes + ' unidades SIN ENTREGAR (están en el total). ¿Marcar como pagada igual?')) return;
     S.pagoPropio = Date.now();
-    await api('/api/panel/accion', { tipo: 'pagar', mesa, medio }); cerrar();
+    await api('/api/panel/accion', { tipo: 'pagar', mesa, medio, jornada_id }); cerrar();
   };
   S.modal = 'cuenta';
   document.body.append(h('div', { class: 'modal', onclick: (ev) => ev.target.classList.contains('modal') && cerrar() }, h('div', {},
@@ -385,11 +402,10 @@ async function cerrarJornada() {
   const e = S.est;
   const pend = e.pedidos.filter((p) => p.estado === 'recibido' || p.estado === 'parcial').length;
   const sinPagar = e.cuentas.filter((c) => !c.pagada_en && c.entregado > 0).length;
-  const t = 'Vas a cerrar la noche.' + (pend ? `\n• ${pend} pedidos sin terminar.` : '') + (sinPagar ? `\n• ${sinPagar} cuentas sin marcar como pagadas.` : '') + '\n\nTodo queda guardado en el sistema (lo podés bajar después desde la pestaña Carta). ¿Cerrar?';
+  const t = 'Vas a cerrar la noche: la carta deja de recibir pedidos.' + (pend ? `\n• ${pend} pedidos sin terminar.` : '') + (sinPagar ? `\n• ${sinPagar} cuentas sin marcar como pagadas.` : '') + '\n\nLo que falta cobrar no se pierde: lo seguís viendo y cobrando en Cuentas. ¿Cerrar?';
   if (!confirm(t)) return;
-  const id = e.jornada && e.jornada.id;
+  S.tab = 'cuentas';
   await accion({ tipo: 'cerrar_jornada' });
-  verResumen(id);
 }
 
 async function verResumen(id) {
@@ -404,7 +420,9 @@ async function verResumen(id) {
     h('div', { class: 'row' }, h('div', { class: 'big' }, 'Resta cobrar'), h('button', { class: 'ghost', onclick: cerrar }, 'Cerrar')),
     h('p', { class: 'mut' }, 'Noche del ' + fecha + ' · vendido ' + $$(r.total) + ' · marcado pagado ' + $$(r.cobrado)),
     h('div', { class: 'big', style: 'color:var(--warn);margin:8px 0' }, $$(r.porCobrar)),
-    deben.length ? deben.map((c) => h('div', { class: 'row', style: 'padding:8px 0;border-bottom:1px solid #2a2a2e' },
+    deben.length ? botonCobro(r.jornada, deben.length, r.porCobrar, () => verResumen(r.jornada.id)) : null,
+    deben.length ? h('p', { class: 'mut', style: 'margin-top:12px' }, 'Tocá un nombre para marcar que pagó.') : null,
+    deben.length ? deben.map((c) => h('button', { class: 'ghost row', style: 'width:100%;text-align:left;margin-top:8px', onclick: () => { document.querySelector('.modal')?.remove(); modalCuenta(c.mesa, r.jornada.id, true); } },
       h('div', {}, h('b', {}, c.mesa), c.pagado ? h('div', { class: 'mut' }, 'pidió ' + $$(c.total) + ' · pagó ' + $$(c.pagado)) : null),
       h('b', { style: 'color:var(--warn)' }, $$(c.saldo)))) : h('p', { style: 'color:var(--ok)' }, 'No queda nada por cobrar.'),
     pagos.length ? h('p', { class: 'mut', style: 'margin-top:14px' }, 'Pagaron: ' + pagos.map((c) => c.mesa + ' ' + $$(c.total)).join(' · ')) : null)));

@@ -175,7 +175,7 @@ function dibujar() {
   var e = S.est, abiertos = pendientes(), y = window.pageYOffset;
   var h = '<div class="top"><div class="st"><span class="dot' + (S.conectado ? '' : ' off') + '"></span>' + (e.jornada ? 'Noche abierta' : 'Cerrado') + '</div><div class="bt">' +
     (S.sonido ? '<button class="gh" data-a="probar">Probar sonido</button>' : '<button class="pri" data-a="sonido">ACTIVAR SONIDO</button>') +
-    (e.jornada ? ' <button class="gh" data-a="cerrarNoche">Cerrar noche</button>' : ' <button class="gh" data-a="resumen">Por cobrar</button> <button class="ok" data-a="abrir">Abrir noche</button>') + ' <button class="gh" data-a="clave">Clave</button></div></div>' +
+    (e.jornada ? ' <button class="gh" data-a="cerrarNoche">Cerrar noche</button>' : ' <button class="gh" data-a="resumen">Por cobrar</button> ' + (e.ultima ? '<button class="ok" data-a="reabrir">Reabrir noche</button>' : '<button class="ok" data-a="abrir">Abrir noche</button>')) + ' <button class="gh" data-a="clave">Clave</button></div></div>' +
     '<div class="tabs"><button data-a="tab" data-v="pedidos" class="' + (S.tab === 'pedidos' ? 'on' : '') + '">Pedidos ' + (abiertos.length ? '<span class="n">' + abiertos.length + '</span>' : '') + '</button>' +
     '<button data-a="tab" data-v="cuentas" class="' + (S.tab === 'cuentas' ? 'on' : '') + '">Cuentas</button>' +
     '<button data-a="barra">+ Pedido</button></div><div class="main">' +
@@ -224,17 +224,18 @@ function tarjeta(p, activo) {
 
 function vistaCuentas() {
   var e = S.est;
-  if (!e.jornada) return '<div class="card mut">No hay noche abierta.</div><button class="pri w100" data-a="resumen">VER LO QUE QUEDÓ POR COBRAR</button>';
+  var jor = e.jornada || e.ultima; // cerrada hace un rato: se sigue cobrando
+  if (!jor) return '<div class="card mut">No hay noche abierta.</div><button class="pri w100" data-a="resumen">VER LO QUE QUEDÓ POR COBRAR</button>';
   var cs = e.cuentas.slice().sort(function (a, b) { return ((a.saldo > 0) ? 0 : 1) - ((b.saldo > 0) ? 0 : 1) || (String(a.mesa) < String(b.mesa) ? -1 : 1); });
   var cobrado = 0, porCobrar = 0, ef = 0, tr = 0, i;
   for (i = 0; i < (e.pagos || []).length; i++) { var x = e.pagos[i]; cobrado += x.monto; if (x.medio === 'efectivo') ef += x.monto; if (x.medio === 'transferencia') tr += x.monto; }
   for (i = 0; i < cs.length; i++) porCobrar += cs[i].saldo || 0;
-  var h = '<div class="card"><div class="fila"><div>Cobrado<div class="big">' + plata(cobrado) + '</div></div><div class="der">Por cobrar<div class="big">' + plata(porCobrar) + '</div></div></div>' +
-    '<div class="mut">Efectivo ' + plata(ef) + ' · Transf. ' + plata(tr) + '</div></div>';
+  var h = (e.jornada ? '' : '<div class="aviso">La noche está cerrada: no se vende más, pero podés seguir cobrando acá.</div>') + '<div class="card"><div class="fila"><div>Cobrado<div class="big">' + plata(cobrado) + '</div></div><div class="der">Por cobrar<div class="big">' + plata(porCobrar) + '</div></div></div>' +
+    '<div class="mut">Efectivo ' + plata(ef) + ' · Transf. ' + plata(tr) + '</div>' + (porCobrar > 0 ? botonCobro(jor) : '') + '</div>';
   if (!cs.length) h += '<div class="card mut">Todavía no hay cuentas.</div>';
   for (i = 0; i < cs.length; i++) {
     var c = cs[i];
-    h += '<button class="card lin" style="background:#1c1c1e" data-a="cuenta" data-m="' + esc(c.mesa) + '"><div class="fila"><div class="big">' + esc(c.mesa) + '</div><div class="der big">' + plata(c.entregado) + '</div></div>' +
+    h += '<button class="card lin" style="background:#1c1c1e" data-a="cuenta" data-j="' + jor.id + '" data-m="' + esc(c.mesa) + '"><div class="fila"><div class="big">' + esc(c.mesa) + '</div><div class="der big">' + plata(c.entregado) + '</div></div>' +
       '<div class="mut">' + (c.saldo > 0 ? '<span style="color:#f0b429">DEBE ' + plata(c.saldo) + '</span>' : '<span style="color:#2fbf71">PAGÓ' + (c.medio ? ' · ' + esc(c.medio) : '') + '</span>') +
       (c.pendientes ? ' · ' + c.pendientes + ' sin entregar' : '') + '</div></button>';
   }
@@ -244,8 +245,14 @@ function vistaCuentas() {
 function abrirCapa(html) { S.capa = 1; capa.innerHTML = html; capa.style.display = 'block'; window.scrollTo(0, 0); }
 function cerrarCapa() { S.capa = null; capa.style.display = 'none'; capa.innerHTML = ''; dibujar(); }
 
-function verCuenta(mesa) {
-  xhr('POST', '/api/panel/accion', { tipo: 'cuenta', mesa: mesa }, function (st, r) {
+function botonCobro(j) {
+  return '<button class="pri w100" style="margin-top:8px" data-a="cobro" data-j="' + j.id + '">' + (j.cobro_en ? 'MANDAR LA CUENTA DE NUEVO' : 'MANDAR LA CUENTA A TODOS') + '</button>' +
+    (j.cobro_en ? '<div class="mut">Enviada a las ' + hora(j.cobro_en) + '</div>' : '');
+}
+
+function verCuenta(mesa, jor, deResumen) { // jor: la noche, aunque ya esté cerrada
+  S.jorCuenta = jor || null; S.deResumen = !!deResumen;
+  xhr('POST', '/api/panel/accion', { tipo: 'cuenta', mesa: mesa, jornada_id: jor || undefined }, function (st, r) {
     if (!r || !r.ok) { alert('No se pudo abrir la cuenta.'); return; }
     var c = r.cuenta, h = '<div class="fila"><div class="big">' + esc(mesa) + '</div><div class="der"><button class="gh" data-a="cerrar">Volver</button></div></div>';
     for (var i = 0; i < c.lineas.length; i++) { var l = c.lineas[i]; if (l.cobrar > 0) h += '<div class="fila" style="padding:6px 0"><div>' + l.cobrar + '× ' + esc(l.nombre) + '</div><div class="der">' + plata(l.cobrar * l.precio) + '</div></div>'; }
@@ -268,11 +275,12 @@ function verResumen(id) {
     var h = '<div class="fila"><div class="big">Resta cobrar</div><div class="der"><button class="gh" data-a="cerrar">Volver</button></div></div>' +
       '<div class="mut">Noche del ' + dos(d.getUTCDate()) + '/' + dos(d.getUTCMonth() + 1) + (j.cerrada_en ? ' · cerrada ' + hora(j.cerrada_en) : ' · abierta') + '</div>' +
       '<div class="card" style="margin-top:8px"><div class="fila"><div>Por cobrar<div class="big" style="color:#f0b429">' + plata(r.porCobrar) + '</div></div>' +
-      '<div class="der">Vendido ' + plata(r.total) + '<div class="mut">Marcado pagado ' + plata(r.cobrado) + '</div></div></div></div>';
+      '<div class="der">Vendido ' + plata(r.total) + '<div class="mut">Marcado pagado ' + plata(r.cobrado) + '</div></div></div>' + (r.porCobrar > 0 ? botonCobro(j) : '') + '</div>';
     var deben = filtra(r.cuentas, function (x) { return x.saldo > 0; }), pagos = filtra(r.cuentas, function (x) { return x.saldo === 0; });
     if (!deben.length) h += '<div class="card" style="color:#2fbf71">No queda nada por cobrar.</div>';
+    if (deben.length) h += '<p class="mut">Tocá un nombre para marcar que pagó.</p>';
     for (i = 0; i < deben.length; i++) { c = deben[i];
-      h += '<div class="fila" style="padding:10px 0;border-bottom:1px solid #333"><div class="big">' + esc(c.mesa) + (c.pagado ? '<div class="mut">pidió ' + plata(c.total) + ' · pagó ' + plata(c.pagado) + '</div>' : '') + '</div><div class="der big" style="color:#f0b429">' + plata(c.saldo) + '</div></div>'; }
+      h += '<button class="card lin" style="background:#1c1c1e" data-a="cuentaVieja" data-j="' + j.id + '" data-m="' + esc(c.mesa) + '"><div class="fila"><div class="big">' + esc(c.mesa) + (c.pagado ? '<div class="mut">pidió ' + plata(c.total) + ' · pagó ' + plata(c.pagado) + '</div>' : '') + '</div><div class="der big" style="color:#f0b429">' + plata(c.saldo) + '</div></div></button>'; }
     if (pagos.length) { h += '<p class="mut" style="margin-top:16px">Pagaron</p>';
       for (i = 0; i < pagos.length; i++) { c = pagos[i]; h += '<div class="fila mut" style="padding:4px 0"><div>' + esc(c.mesa) + (c.medio ? ' · ' + esc(c.medio) : '') + '</div><div class="der">' + plata(c.total) + '</div></div>'; } }
     abrirCapa(h);
@@ -313,19 +321,25 @@ function manejar(ev) {
   else if (a === 'tab') { S.tab = t.getAttribute('data-v'); dibujar(); }
   else if (a === 'cerrarNoche') {
     var pend = pendientes().length, debe = filtra(S.est.cuentas || [], function (c) { return c.saldo > 0; }).length;
-    if (confirm('¿Cerrar la noche?' + (pend ? '\n- ' + pend + ' pedidos sin entregar' : '') + (debe ? '\n- ' + debe + ' cuentas que deben' : '') + '\n\nQueda todo guardado y te muestro lo que resta cobrar.')) accion({ tipo: 'cerrar_jornada' }, function (j) { if (j && j.ok) verResumen(j.jornada && j.jornada.id); });
+    if (confirm('¿Cerrar la noche? La carta deja de recibir pedidos.' + (pend ? '\n- ' + pend + ' pedidos sin entregar' : '') + (debe ? '\n- ' + debe + ' cuentas que deben' : '') + '\n\nLo que falta cobrar no se pierde: lo seguís viendo y cobrando en Cuentas.')) { S.tab = 'cuentas'; accion({ tipo: 'cerrar_jornada' }); }
   }
   else if (a === 'resumen') verResumen();
+  else if (a === 'reabrir') { if (confirm('¿Reabrir la noche? Sigue con los mismos pedidos y cuentas, y la carta vuelve a recibir pedidos.')) accion({ tipo: 'reabrir_jornada' }); }
+  else if (a === 'cuentaVieja') verCuenta(t.getAttribute('data-m'), +t.getAttribute('data-j'), true);
+  else if (a === 'cobro') {
+    var jc = +t.getAttribute('data-j'), enCapa = S.capa;
+    if (confirm('Les va a aparecer la cuenta y cómo pagar a todos los que deben.\n\nSi alguno ya te pagó, marcalo antes. ¿Mandar?')) accion({ tipo: 'pedir_cobro', jornada_id: jc }, function (r) { if (r && r.ok) { toast('Cuenta enviada.'); if (enCapa) verResumen(jc); } });
+  }
   else if (a === 'abrir') { if (confirm('¿Abrir la noche? ¿Ya cargaste el stock?')) accion({ tipo: 'abrir_jornada' }); }
   else if (a === 'lin') accion({ tipo: 'fijar_entregadas', renglon_id: +t.getAttribute('data-r'), entregadas: +t.getAttribute('data-n') });
   else if (a === 'todo') accion({ tipo: 'entregar_todo', pedido_id: t.getAttribute('data-p') });
-  else if (a === 'cuenta') verCuenta(t.getAttribute('data-m'));
+  else if (a === 'cuenta') verCuenta(t.getAttribute('data-m'), +t.getAttribute('data-j'));
   else if (a === 'cerrar') cerrarCapa();
   else if (a === 'pagar') {
     var q = +t.getAttribute('data-q');
     if (q && !confirm('Hay ' + q + ' unidades SIN ENTREGAR (están en el total). ¿Marcar pagada igual?')) return;
     S.pagoPropio = ahora();
-    accion({ tipo: 'pagar', mesa: t.getAttribute('data-m'), medio: t.getAttribute('data-v') }, cerrarCapa);
+    accion({ tipo: 'pagar', mesa: t.getAttribute('data-m'), medio: t.getAttribute('data-v'), jornada_id: S.jorCuenta || undefined }, function () { if (S.deResumen) verResumen(S.jorCuenta); else cerrarCapa(); });
   }
   else if (a === 'barra') pedidoBarra();
   else if (a === 'clave') abrirCapa('<div class="fila"><div class="big">Cambiar usuario y clave</div><div class="der"><button class="gh" data-a="cerrar">Volver</button></div></div>' +

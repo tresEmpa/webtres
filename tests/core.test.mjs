@@ -107,3 +107,17 @@ test('sin jornada abierta no se puede pedir', async () => {
   await assert.rejects(() => pedir('M7', 'agua', 1), { codigo: 'cerrado' });
   await core.abrirJornada(db);
 });
+
+test('mandar la cuenta, cobrar con la noche cerrada y reabrir', async () => {
+  const j = await core.jornadaAbierta(db);
+  await pedir('Cobro A', 'ipa', 1);
+  const enviada = await core.pedirCobro(db, j.id);
+  assert.ok(enviada.cobro_en);
+  await core.cerrarJornada(db);
+  const antes = (await core.resumenJornada(db, j.id)).cuentas.find((c) => c.mesa === 'Cobro A');
+  assert.ok(antes.saldo > 0);
+  await core.pagarCuenta(db, j.id, 'Cobro A', 'efectivo');
+  assert.equal((await core.resumenJornada(db, j.id)).cuentas.find((c) => c.mesa === 'Cobro A').saldo, 0);
+  assert.equal((await core.reabrirJornada(db)).id, j.id);
+  await assert.rejects(() => core.reabrirJornada(db), (e) => e.codigo === 'no_se_puede_reabrir');
+});
