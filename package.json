@@ -8,7 +8,7 @@
     "build": "node build.mjs",
     "preview": "node build.mjs && npx wrangler pages dev dist",
     "hash": "node tools/hash-password.mjs",
-    "test": "node --test --test-force-exit tests/core.test.mjs"
+    "test": "node --test --test-force-exit tests/core.test.mjs tests/visitas.test.mjs"
   },
   "engines": {
     "node": ">=18"

@@ -10,6 +10,7 @@
  *   POST /cocina/login               → autenticar
  *   GET  /cocina/logout              → salir
  *   GET  /cocina/panel               → listado de shows
+ *   GET  /cocina/visitas[?dias=]     → medición propia
  *   GET  /cocina/editar[?id=]        → formulario crear/editar
  *   POST /cocina/editar[?id=]        → guardar
  *   GET  /cocina/borrar?id=          → confirmación
@@ -27,8 +28,10 @@ import {
   diaSemana, eventoId, listarEventos, hoyISO,
 } from '../_lib/eventos.js';
 import {
-  loginPage, panelPage, editarPage, borrarPage, esc,
+  loginPage, panelPage, visitasPage, editarPage, borrarPage, esc,
 } from '../_lib/cocina-ui.js';
+
+import { resumen } from '../_lib/visitas.js';
 
 const EXT_BY_MIME = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
@@ -75,6 +78,7 @@ export async function onRequest(context) {
     }
 
     if (path === '/cocina/panel') return handlePanel(request, env, url);
+    if (path === '/cocina/visitas') return handleVisitas(env, url);
     if (path === '/cocina/editar') {
       return method === 'POST' ? handleEditarPost(request, env, url) : handleEditarGet(request, env, url);
     }
@@ -132,6 +136,14 @@ async function handleLoginPost(request, env) {
 
   const token = await createSessionToken(env.SESSION_SECRET || '', user);
   return redirect(next, [['Set-Cookie', sessionCookie(token)]]);
+}
+
+// ============ VISITAS ============
+
+async function handleVisitas(env, url) {
+  const dias = [7, 30, 90].includes(Number(url.searchParams.get('dias'))) ? Number(url.searchParams.get('dias')) : 7;
+  const datos = env.VISITAS ? await resumen(env.VISITAS, dias) : null;
+  return htmlResponse(visitasPage({ dias, datos }));
 }
 
 // ============ PANEL ============

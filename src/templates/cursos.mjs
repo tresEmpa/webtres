@@ -229,6 +229,7 @@ var wsp = (document.getElementById('c-wsp').value || '').trim();
 var exp = document.getElementById('c-exp').value || '';
 if (!nombre || !wsp || !exp) { alert('Completá tu nombre, WhatsApp y experiencia 🙌'); return false; }
 try { if (typeof fbq === 'function') { fbq('track', 'Lead', { content_name: 'Curso stand up', content_category: 'curso' }); } } catch (_) {}
+try { if (window.TEP_ANOTAR) window.TEP_ANOTAR('curso'); } catch (_) {}
 var msg = 'Hola! Me quiero anotar al curso de stand up.\\n\\nNombre: ' + nombre + '\\nWhatsApp: ' + wsp + '\\nExperiencia: ' + exp;
 var url = 'https://wa.me/${wa}?text=' + encodeURIComponent(msg);
 var form = document.getElementById('curso-form');

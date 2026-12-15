@@ -39,7 +39,7 @@ export function layout(title, body, { loggedIn = false } = {}) {
     Cocina
     <small>Tres Empanadas</small>
   </a>
-  ${loggedIn ? `<div class="cocina-header__user"><a href="/cocina/logout">Salir</a></div>` : ''}
+  ${loggedIn ? `<div class="cocina-header__user"><a href="/cocina/visitas">Visitas</a><a href="/cocina/logout">Salir</a></div>` : ''}
 </header>
 
 ${body}
@@ -395,3 +395,41 @@ export function borrarPage({ ev, id, csrf }) {
 }
 
 export { ucfirst };
+
+const ORIGENES = {
+  'avisos-meta': 'Avisos de Meta', 'instagram-facebook': 'Instagram y Facebook (sin aviso)', google: 'Google',
+  ia: 'Asistentes de IA', directo: 'Directo o sin dato', 'mis-webs': 'Noches, Aprendé y MoVeTe',
+  'otros-buscadores': 'Otros buscadores', 'avisos-google': 'Avisos de Google', 'otras-webs': 'Otras webs',
+};
+const PAISES = { AR: 'Argentina', otro: 'Otros países' };
+
+export function visitasPage({ dias, datos }) {
+  const num = (n) => Number(n || 0).toLocaleString('es-AR');
+  const corta = (d) => (d ? d.split('-').reverse().slice(0, 2).join('/') : '');
+  const celda = 'padding:.5rem .25rem;border-bottom:1px solid rgba(26,22,20,.15)';
+  const tabla = (titulo, filas, nombre) => `
+  <h2 class="cocina-title" style="font-size:1.25rem;margin-top:2rem">${esc(titulo)}</h2>
+  <table style="width:100%;border-collapse:collapse">
+    <thead><tr><th style="${celda};text-align:left"></th><th style="${celda};text-align:right">Ahora</th><th style="${celda};text-align:right">Antes</th></tr></thead>
+    <tbody>${filas.length ? filas.map((f) => `<tr><td style="${celda};overflow-wrap:anywhere">${esc(nombre(f.clave))}</td><td style="${celda};text-align:right"><strong>${num(f.ahora)}</strong></td><td style="${celda};text-align:right">${num(f.antes)}</td></tr>`).join('') : `<tr><td colspan="3" style="${celda}">Todavía no hay datos.</td></tr>`}</tbody>
+  </table>`;
+  let cuerpo = '<p>La base de visitas no está conectada en este entorno.</p>';
+  if (datos) {
+    const t = Object.fromEntries(datos.tipos.map((x) => [x.clave, x]));
+    const fila = (clave) => t[clave] || { clave, ahora: 0, antes: 0 };
+    const TIPOS = { visita: 'Visitas', vista: 'Páginas vistas', reserva: 'Reservas enviadas por la web', whatsapp: 'Clics a WhatsApp', curso: 'Anotados a cursos' };
+    cuerpo = `
+  <p>Del ${corta(datos.desde)} al ${corta(datos.hasta)}, contra los ${dias} días anteriores. Visitas de hoy: <strong>${num(datos.hoy)}</strong>.</p>
+  ${datos.primero && datos.primero > datos.antes ? `<p>Se mide desde el ${corta(datos.primero)}: la comparación todavía no está completa.</p>` : ''}
+  ${tabla('Resumen', Object.keys(TIPOS).map(fila), (k) => TIPOS[k])}
+  ${tabla('De dónde vinieron', datos.origenes, (k) => ORIGENES[k] || k)}
+  ${tabla('Páginas más vistas', datos.paginas, (k) => (k === '/' ? 'Inicio' : k))}
+  ${tabla('País', datos.paises, (k) => PAISES[k] || k)}`;
+  }
+  return layout('Visitas', `
+<div class="cocina-wrap">
+  <h1 class="cocina-title">Visitas</h1>
+  <p>${[7, 30, 90].map((d) => `<a href="/cocina/visitas?dias=${d}" class="btn-cocina btn-cocina--sm ${d === dias ? 'btn-cocina--primary' : 'btn-cocina--ghost'}"${d === dias ? ' aria-current="page"' : ''}>${d} días</a>`).join(' ')}</p>
+  ${cuerpo}
+</div>`, { loggedIn: true });
+}

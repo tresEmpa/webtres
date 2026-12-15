@@ -18,6 +18,13 @@ binding = "DB"
 database_name = "tres-pedidos-prod"
 database_id = "7d27342f-3cd0-4e7e-ab54-cb32224d8f57"
 
+# Medición propia (/cocina/visitas). Base aparte para no tocar la de pedidos.
+# Sólo en producción: las vistas previas no la tienen, así no ensucian los números.
+[[d1_databases]]
+binding = "VISITAS"
+database_name = "tres-visitas"
+database_id = "ab722385-3b8e-427d-8816-a210723eb33f"
+
 [[env.preview.d1_databases]]
 binding = "DB"
 database_name = "tres-pedidos"
