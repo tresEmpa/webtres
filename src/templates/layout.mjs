@@ -120,6 +120,9 @@ const ORG_SCHEMA = `
   </script>`;
 
 const tracking = (opts = {}) => `
+  <!-- Medición propia: sin cookies ni terceros. Se ve en /cocina/visitas -->
+  <script src="/assets/js/visitas.js" defer></script>
+
   <!-- Google Analytics 4 — ${GA4_ID} (Google Ads se sacó el 26/10/2026) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=${GA4_ID}"></script>
   <script>

@@ -34,8 +34,10 @@ export const WHATSAPP = '5492215247488';
 /**
  * ID de Google Analytics 4. Empieza con "G-".
  * Se saca de analytics.google.com → Administrar → Flujos de datos.
+ * Hasta el 15/12/2026 estaba G-LCT7DQDGLR, que no es el de la propiedad del club.
+ * Es sólo respaldo: la medición principal es la propia (/cocina/visitas).
  */
-export const GA4_ID = 'G-LCT7DQDGLR';
+export const GA4_ID = 'G-2WRHECHF3Y';
 
 // ══════════════════════════════════════════════════════════════════════
 //  1) ESTADO DE LA NOCHE
@@ -246,6 +248,11 @@ export const TRACKING_JS = `
           for (var k in src) if (Object.prototype.hasOwnProperty.call(src, k)) g[k] = src[k];
           gtag('event', gaEvento, g);
         }
+      } catch (e) {}
+      // Medición propia: el formulario de reserva enviado. Los clics a WhatsApp
+      // los anota visitas.js solo, para no contarlos dos veces.
+      try {
+        if (fbParams && fbParams.content_category === 'reserva_web' && window.TEP_ANOTAR) window.TEP_ANOTAR('reserva');
       } catch (e) {}
       return eventID;
     };

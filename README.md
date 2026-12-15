@@ -95,10 +95,15 @@ desde el servidor sirve para que Meta no cuente dos veces. Ningún evento lleva
 nombre, teléfono ni datos personales de quien reserva: sólo el nombre del show y
 la cantidad de personas.
 
-⚠ **Falta el ID de Google Analytics.** El sitio carga gtag sólo para Google Ads
-(`AW-11304999909`), que no es lo mismo que Analytics. Hasta que se complete
-`GA4_ID` en `src/lib/cliente.mjs` con el código `G-…`, los eventos GA4 se
-disparan pero ninguna propiedad de Analytics los recibe. Meta mide igual.
+### Medición propia (la principal)
+
+`/cocina/visitas` muestra visitas, reservas, clics a WhatsApp, de dónde vinieron
+y qué páginas vieron. `static/assets/js/visitas.js` avisa a `/api/visita`, que
+suma en la base D1 `tres-visitas` (binding `VISITAS`). Son sólo totales por día:
+sin cookies, sin IP, sin terceros. Las vistas previas no tienen la base y no cuentan.
+
+Respaldo: Cloudflare Web Analytics (automático) y Google Analytics (`GA4_ID`).
+El píxel de Meta queda porque lo necesitan los avisos.
 
 ## Probar los estados y los eventos
 
