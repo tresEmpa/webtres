@@ -154,11 +154,25 @@ async function cargarEstado() {
   try {
     const q = new URLSearchParams({ mesa: S.mesa, ids: S.pedidos.map((p) => p.id).join(',') });
     const r = await (await fetch('/api/pedido?' + q, { cache: 'no-store' })).json();
-    if (r.ok && r.pedidos.length && (!r.abierta || r.jornada_id !== r.jornada_actual)) {
-      // La noche terminó: se cierra la cuenta en pantalla (sin pagar ni "ya transferí") y se empieza de cero.
-      S.fin = true; S.sheet = null; drawSheet(); S.pedidos = []; S.estado = null; S.cuenta = null; S.avisado = false;
-      L.set('tep_pedidos', []); L.set('tep_avisado', false);
-    } else if (r.ok) { S.estado = r.pedidos; S.cuenta = r.cuenta; if (r.cuenta) { S.avisado = !!r.cuenta.aviso_transf; L.set('tep_avisado', S.avisado); } }
+    if (!r.ok) return;
+    const debe = !!(r.cuenta && r.cuenta.saldo > 0);
+    const cerro = r.pedidos.length > 0 && (!r.abierta || r.jornada_id !== r.jornada_actual);
+    if (cerro && !(debe && !r.abierta)) {
+      // La noche terminó y no debe nada (o ya empezó otra noche): gracias y se arranca de cero.
+      // Si debe, la cuenta le queda a la vista aunque la barra haya cerrado.
+      S.fin = true; S.estado = null; S.cuenta = null; S.avisado = false; L.set('tep_avisado', false);
+      if (S.sheet) { S.sheet = null; drawSheet(); }
+      S.pedidos = []; L.set('tep_pedidos', []);
+    } else {
+      S.fin = false; S.estado = r.pedidos; S.cuenta = r.cuenta;
+      if (r.cuenta) { S.avisado = !!r.cuenta.aviso_transf; L.set('tep_avisado', S.avisado); }
+      if (S.sheet === 'pagar' && !debe) { S.sheet = null; S.cobro = null; drawSheet(); } // le marcaron el pago en la barra
+      // La barra mandó la cuenta: se abre sola una vez por envío, salvo que esté mandando un pedido.
+      if (debe && r.cobro_en && L.get('tep_cobro', null) !== r.cobro_en && S.sheet !== 'confirmar' && S.cobro !== r.cobro_en) {
+        S.cobro = r.cobro_en; S.sheet = 'pagar'; drawSheet();
+        try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
+      }
+    }
   } catch (e) {}
   if (!S.sheet) redibujar();
 }
@@ -213,7 +227,7 @@ function draw() {
   const app = document.getElementById('app'); app.replaceChildren();
   if (!S.cargo) { app.append(h('div', { class: 'banner' }, 'Cargando la carta…')); }
   else {
-    if (!S.abierta && !S.fin) app.append(h('div', { class: 'banner' }, 'La barra todavía no abrió. Cuando abra vas a poder pedir desde acá.'));
+    if (!S.abierta && !S.fin) app.append(h('div', { class: 'banner' }, S.cuenta && S.cuenta.saldo > 0 ? 'La barra ya cerró. Tu cuenta la podés pagar desde acá.' : 'La barra todavía no abrió. Cuando abra vas a poder pedir desde acá.'));
     app.append(vistaMisPedidos());
     const vis = S.menu.filter((p) => p.disponible);
     const cats = [...new Set(vis.map((p) => p.categoria))];
@@ -379,10 +393,14 @@ function vistaPagar() {
       const r = await (await fetch('/api/aviso', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mesa: S.mesa, dispositivo: S.dev }) })).json();
       if (!r.ok) { S.sheet = null; drawSheet(); await cargarEstado(); return; }
     } catch (e) { alert('No hay conexión. Probá de nuevo.'); return; }
-    S.sheet = null; drawSheet(); await cargarEstado(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    cerrarPago(); await cargarEstado(); window.scrollTo({ top: 0, behavior: 'smooth' });
   };
   const paso = (n, ...x) => h('div', { class: 'paso' }, h('i', {}, n), h('div', {}, ...x));
-  return h('div', {}, h('h2', {}, 'Pagar · ' + S.mesa), h('div', { class: 'l tot' }, h('span', {}, c.pagado > 0 ? 'Falta pagar' : 'Total a transferir'), h('span', {}, $$(c.saldo))),
+  const cerrarPago = () => { if (S.cobro) { L.set('tep_cobro', S.cobro); S.cobro = null; } S.sheet = null; drawSheet(); draw(); };
+  return h('div', {}, h('h2', {}, S.cobro ? 'Tu cuenta · ' + S.mesa : 'Pagar · ' + S.mesa),
+    S.cobro && h('p', { style: 'margin-bottom:10px' }, '¡Gracias por venir! Esto es lo que falta pagar. Si ya pagaste en la barra, avisanos y lo corregimos.'),
+    S.cobro && (c.lineas || []).filter((l) => l.cobrar > 0).map((l) => h('div', { class: 'l' }, h('span', {}, l.cobrar + '× ' + l.nombre), h('span', {}, $$(l.cobrar * l.precio)))),
+    h('div', { class: 'l tot' }, h('span', {}, c.pagado > 0 ? 'Falta pagar' : 'Total a transferir'), h('span', {}, $$(c.saldo))),
     h('div', { class: 'pasos' },
       paso(1, h('b', {}, 'Copiá el alias'), h('div', { class: 'alias-et' }, 'Alias para transferir'), h('div', { class: 'alias', id: 'alias' }, ALIAS), h('div', { class: 'titular' }, 'Titular: ' + TITULAR), btn),
       paso(2, h('b', {}, 'Transferí ' + $$(c.saldo)), ' desde la app de tu banco o billetera.'),
@@ -390,7 +408,7 @@ function vistaPagar() {
     S.avisado ? h('div', { class: 'banner', style: 'color:var(--crema);margin-top:12px' }, '¡Gracias! Mostrale el comprobante a quien te atienda y lo confirmamos.')
       : h('button', { class: 'prim', style: 'margin-top:6px', onclick: avisar }, 'Ya transferí'),
     !S.avisado && h('p', { style: 'margin-top:12px;font-size:.9rem;text-align:center' }, 'También podés pagar en efectivo en la barra.'),
-    h('button', { class: 'sec', onclick: () => { S.sheet = null; drawSheet(); draw(); } }, 'Cerrar'));
+    h('button', { class: 'sec', onclick: cerrarPago }, 'Cerrar'));
 }
 
 // ---- arranque ----
