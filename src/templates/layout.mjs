@@ -296,7 +296,7 @@ ${currentPath === '/' || currentPath.startsWith('/reservas') ? avisoFiestas() : 
 
       <div class="site-footer__brand">
         <h3>Tres Empanadas Comedia</h3>
-        <p>Microteatro de <a href="/stand-up-la-plata/">stand up en La Plata</a>.</p>
+        <p>Microteatro de <a href="/">stand up en La Plata</a>.</p>
         <p style="margin-top: var(--space-md);">
           Calle 43 N° 1349, esquina 22<br>
           La Plata, Buenos Aires<br>
