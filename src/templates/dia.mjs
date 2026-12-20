@@ -16,6 +16,7 @@
  * La lista de fechas se congela en el build, igual que el listado general, y el
  * script de estado la corrige en el navegador contra /data/agenda.json.
  */
+import { semaforoHTML, HORA_SHOW, fraseHorarios, fraseReservasYPuertas } from '../lib/horarios.mjs';
 import { page, esc, GOOGLE, estrellaSVG } from './layout.mjs';
 import { eventoCard } from './evento-card.mjs';
 
@@ -60,28 +61,7 @@ const DIAS = {
 const SEMAFORO = `
 <div class="horarios-card horarios-card--top" data-tep-estado="NORMAL SIN_FUNCION ULTIMA_HORA">
   <h3>Horarios de la noche</h3>
-  <div class="semaforo">
-    <div class="semaforo__row semaforo__row--verde">
-      <span class="semaforo__dot" aria-hidden="true"></span>
-      <span class="semaforo__hora">21:00</span>
-      <span class="semaforo__label">Abrimos — vení tempranito</span>
-    </div>
-    <div class="semaforo__row semaforo__row--amarillo">
-      <span class="semaforo__dot" aria-hidden="true"></span>
-      <span class="semaforo__hora">21:30</span>
-      <span class="semaforo__label">Bien, justito</span>
-    </div>
-    <div class="semaforo__row semaforo__row--naranja">
-      <span class="semaforo__dot" aria-hidden="true"></span>
-      <span class="semaforo__hora">21:45</span>
-      <span class="semaforo__label">Vencen las reservas</span>
-    </div>
-    <div class="semaforo__row semaforo__row--rojo">
-      <span class="semaforo__dot" aria-hidden="true"></span>
-      <span class="semaforo__hora">22:01</span>
-      <span class="semaforo__label">No se entra más</span>
-    </div>
-  </div>
+  ${semaforoHTML()}
 </div>`;
 
 /**

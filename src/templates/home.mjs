@@ -1,4 +1,5 @@
 /** Home — port de index.php */
+import { semaforoHTML, HORA_SHOW, fraseHorarios, fraseReservasYPuertas } from '../lib/horarios.mjs';
 import { page, GOOGLE } from './layout.mjs';
 import { proximaFuncion } from './proxima-funcion.mjs';
 
@@ -9,8 +10,8 @@ const FAQ_SCHEMA = `<script type="application/ld+json">
   "mainEntity": [
     {"@type":"Question","name":"¿Dónde ver stand up en La Plata?","acceptedAnswer":{"@type":"Answer","text":"En Tres Empanadas Comedia, un microteatro de stand up en Calle 43 N° 1349, esquina 22, La Plata. Hay funciones todos los viernes, muchos jueves y algún martes, a las 21:30."}},
     {"@type":"Question","name":"¿Qué días hay funciones?","acceptedAnswer":{"@type":"Answer","text":"Todos los viernes con la Sociedad Platense de Stand Up, muchos jueves con El Rotativo Platense y funciones de alumnos, y algún martes. Siempre a las 21:30."}},
-    {"@type":"Question","name":"¿A qué hora conviene llegar?","acceptedAnswer":{"@type":"Answer","text":"A las 21:00 llegás tranquilo. El show empieza 21:30, las reservas vencen 21:45 y a las 22:01 no se entra más."}},
-    {"@type":"Question","name":"¿Hay que reservar?","acceptedAnswer":{"@type":"Answer","text":"Sí, conviene. Es gratis y te asegura la mesa. Las reservas vencen 21:45hs."}},
+    {"@type":"Question","name":"¿A qué hora conviene llegar?","acceptedAnswer":{"@type":"Answer","text":"${fraseHorarios()} Conviene llegar a la apertura."}},
+    {"@type":"Question","name":"¿Hay que reservar?","acceptedAnswer":{"@type":"Answer","text":"Sí, conviene. Es gratis y te asegura la mesa. Las reservas vencen a las 21:45: después la mesa pasa a otra persona."}},
     {"@type":"Question","name":"¿Cuánto cuesta?","acceptedAnswer":{"@type":"Answer","text":"El show es a la gorra. No es gratis, es con onda. Aportás lo que puedas al final."}},
     {"@type":"Question","name":"¿Qué hay para tomar y comer?","acceptedAnswer":{"@type":"Answer","text":"Empanadas, snacks, cinco cervezas artesanales de barril, latas y opciones sin alcohol. Somos un teatrito, no un resto."}},
     {"@type":"Question","name":"¿Hay opciones sin TACC?","acceptedAnswer":{"@type":"Answer","text":"No tenemos menú celiaco, pero podés traer tu propia comida. Sin drama."}},
@@ -23,28 +24,7 @@ const FAQ_SCHEMA = `<script type="application/ld+json">
 </script>`;
 
 function semaforo(aria) {
-  return `<div class="semaforo" aria-label="${aria}">
-        <div class="semaforo__row semaforo__row--verde">
-          <span class="semaforo__dot" aria-hidden="true"></span>
-          <span class="semaforo__hora">21:00</span>
-          <span class="semaforo__label">Tempranito</span>
-        </div>
-        <div class="semaforo__row semaforo__row--amarillo">
-          <span class="semaforo__dot" aria-hidden="true"></span>
-          <span class="semaforo__hora">21:30</span>
-          <span class="semaforo__label">Bien, justito</span>
-        </div>
-        <div class="semaforo__row semaforo__row--naranja">
-          <span class="semaforo__dot" aria-hidden="true"></span>
-          <span class="semaforo__hora">21:45</span>
-          <span class="semaforo__label">Vencen reservas</span>
-        </div>
-        <div class="semaforo__row semaforo__row--rojo">
-          <span class="semaforo__dot" aria-hidden="true"></span>
-          <span class="semaforo__hora">22:01</span>
-          <span class="semaforo__label">No se entra más</span>
-        </div>
-      </div>`;
+  return `${semaforoHTML(HORA_SHOW, aria)}`;
 }
 
 export function renderHome(year, listado = [], now = new Date()) {
@@ -304,6 +284,15 @@ export function renderHome(year, listado = [], now = new Date()) {
     </div>
 
   </div>
+</section>
+
+<!-- ============= DE VISITA (discreto, lleva a la página de turistas) ============= -->
+<section class="de-visita" style="padding: 1.5rem 1rem; text-align: center; border-top: 1px solid rgba(180,150,100,.18);">
+  <p style="margin:0 auto; max-width: 620px; font-size: 1rem;">
+    🌎 <strong>¿Estás de visita en La Plata?</strong>
+    Después de la Catedral, el Museo y las diagonales, vení a conocer el humor platense.
+    <a href="/que-hacer-en-la-plata-de-noche/">Descubrí una noche de comedia argentina →</a>
+  </p>
 </section>
 
 <!-- ============= CIERRE ============= -->

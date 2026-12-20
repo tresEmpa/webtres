@@ -314,6 +314,7 @@ ${currentPath === '/' || currentPath.startsWith('/reservas') ? avisoFiestas() : 
           <li><a href="https://nochesdestandup.com.ar">Noches de Stand Up — nuestra historia</a></li>
           <li><a href="https://aprendestandup.com.ar">Aprende Stand Up — el curso</a></li>
           <li><a href="/funciones-anteriores/">Funciones anteriores</a></li>
+          <li><a href="/que-hacer-en-la-plata-de-noche/">¿De visita en La Plata?</a></li>
         </ul>
       </div>
 
