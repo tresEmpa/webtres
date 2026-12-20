@@ -131,7 +131,7 @@ export function renderHome(year, listado = [], now = new Date()) {
         <strong>Calle 43 N° 1349</strong><br>
         Esquina 22 · La Plata
       </p>
-      <p><a href="/stand-up-la-plata/">Cómo es una noche de stand up en La Plata →</a></p>
+      <p><a href="/stand-up-la-plata/">Stand up en La Plata: cómo es una noche acá →</a></p>
     </div>
 
   </div>
@@ -145,7 +145,7 @@ export function renderHome(year, listado = [], now = new Date()) {
       <h2>Microteatro de stand up en La Plata</h2>
 
       <p>
-        <strong>Tres Empanadas Comedia</strong> es un microteatro de stand up en La Plata.
+        <strong>Tres Empanadas Comedia</strong> es un microteatro de <a href="/stand-up-la-plata/">stand up en La Plata</a>.
         Una sala chica, íntima y con onda, donde el público está cerca
         y cada noche se vive distinta. Acá se mezclan comediantes con años
         de escenario, nuevas voces de la ciudad y shows que van cambiando
@@ -378,7 +378,7 @@ export function renderHome(year, listado = [], now = new Date()) {
   return page({
     // La home es la que rankea "stand up la plata" (puesto ~7, Search Console
     // 28 días al 19/11/2026) y el título no decía "stand up": va adelante.
-    title: 'Stand up en La Plata | Tres Empanadas Comedia, 43 y 22',
+    title: 'Tres Empanadas Comedia | Club de stand up en 43 y 22, La Plata',
     description: 'Club de comedia en La Plata: stand up en vivo jueves y viernes 21:30 en 43 y 22, con comediantes platenses. El show es a la gorra. Reservá gratis.',
     url: 'https://tresempanadas.com.ar/',
     image: 'https://tresempanadas.com.ar/assets/img/og-default.jpg',

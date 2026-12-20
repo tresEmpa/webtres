@@ -5,6 +5,10 @@
  *  Tres decidió no invertir más en Google Ads (la pauta va a Meta), así que la
  *  página vuelve a ser una página normal del sitio: navegación completa, atajo
  *  a reservar y enlaces internos a funciones, carta y cursos.
+ *
+ *  Dic 2026: es LA página dueña de "stand up la plata". La home se posiciona por
+ *  marca ("Tres Empanadas Comedia") y todos los enlaces internos con el texto
+ *  "stand up en La Plata" apuntan acá, para no repartir la búsqueda entre páginas.
  */
 import { page } from './layout.mjs';
 
