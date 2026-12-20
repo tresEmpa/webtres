@@ -350,7 +350,7 @@ export function renderEvento(ev, lugar, year, now = new Date()) {
   <section class="evento-aviso evento-aviso--completo" data-tep-estado="NORMAL SIN_FUNCION ULTIMA_HORA">
     <span class="tep-ultima-hora__hora">Reservas cerradas</span>
     <h2>Ya no tomamos reservas, pero quedan bancos y banquetas</h2>
-    <p>Los asignamos por estricto orden de llegada. Abrimos a las 21 h y el show empieza ${esc(ev.hora)}. A la gorra.</p>
+    <p>Los asignamos por estricto orden de llegada. Abrimos a las 21 h y la función es a las ${esc(ev.hora)}. A la gorra.</p>
     <a href="${esc(lugar.google_maps || 'https://share.google/dyTTJVXR25JTlU7kX')}" target="_blank" rel="noopener" class="btn btn-primary">
       Cómo llegar · 43 y 22 →
     </a>
@@ -392,7 +392,7 @@ export function renderEvento(ev, lugar, year, now = new Date()) {
        Las reservas web ya no sirven: nadie las está mirando. Se ofrece el
        camino que sí funciona a esa hora, que es escribir por WhatsApp. -->
   <section class="evento-aviso tep-ultima-hora" data-tep-estado="ULTIMA_HORA">
-    <span class="tep-ultima-hora__hora">Hoy · el show empieza ${esc(ev.hora)}</span>
+    <span class="tep-ultima-hora__hora">Hoy · función ${esc(ev.hora)}</span>
     <h2>¿Estás sobre la hora?</h2>
     <p>Consultanos por WhatsApp si quedan lugares. Te contestamos al toque.</p>
     <a href="https://wa.me/${wa}?text=${encodeURIComponent('Hola! Estoy sobre la hora para ' + ev.nombre_show + ' de hoy. ¿Quedan lugares?')}"

@@ -6,8 +6,8 @@
 - [Reservar mesa](https://tresempanadas.com.ar/reservas/): listado de próximas funciones con formulario de reserva. Reservar es gratis.
 - [Funciones de los viernes](https://tresempanadas.com.ar/reservas/viernes/): Sociedad Platense de Stand Up, el clásico semanal.
 - [Funciones de los jueves](https://tresempanadas.com.ar/reservas/jueves/): El Rotativo Platense y funciones de alumnos, el line-up cambia.
-- Horarios de una función (son cuatro horas distintas): 21:00 abre la sala; 21:30 empieza el show; 21:45 vencen las reservas (la mesa reservada pasa a otra persona, pero todavía se puede entrar); 22:01 cierre de puertas, ya no se entra más. Si una función especial empieza a otra hora, los demás horarios se corren igual.
-- Duración del show: alrededor de una hora y media.
+- Horarios de una función: se anuncia a las 21:30. La sala abre a las 21:00 para tomar y picar algo (es parte de la experiencia). Las reservas se guardan hasta las 21:45 (después la mesa puede pasar a otra persona, pero todavía se puede entrar). A las 22:01 se cierra la puerta y ya no se entra; el show arranca cuando la gente está atendida.
+- Duración del show: entre una hora y una hora y media, según cuántos comediantes suban y la noche.
 - WhatsApp para reservas y consultas: https://wa.me/5492215247488
 
 ## Para quien está de visita

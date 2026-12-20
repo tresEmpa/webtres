@@ -3,7 +3,10 @@
  *
  * Son cuatro horas distintas y cada una significa otra cosa. No se mezclan:
  *   - apertura        → abre la sala (show − 30 min)
- *   - show            → empieza el show
+ *   - show            → hora anunciada de la función. NO es la hora exacta en
+ *                       que arranca el show: la noche incluye tomar y picar
+ *                       algo, y el show arranca cuando la gente está atendida,
+ *                       después del cierre de puertas. Dura de 1 h a 1 h 30.
  *   - vencenReservas  → vencen las reservas: la mesa reservada pasa a otra
  *                       persona, pero la puerta sigue abierta (show + 15 min)
  *   - cierrePuertas   → cierre de puertas: ya no se entra más (show + 31 min)
@@ -35,13 +38,13 @@ export function horariosNoche(horaShow = HORA_SHOW) {
 /** Frase corta para avisos: "las reservas vencen 21:45 y el cierre de puertas es 22:01: después no se entra". */
 export function fraseReservasYPuertas(horaShow = HORA_SHOW) {
   const h = horariosNoche(horaShow);
-  return `las reservas vencen a las ${h.vencenReservas} y a las ${h.cierrePuertas} cerramos la puerta: después no se entra más`;
+  return `te guardamos la reserva hasta las ${h.vencenReservas} y a las ${h.cierrePuertas} cerramos la puerta: después ya no se entra`;
 }
 
 /** Frase completa, para FAQ y textos para buscadores e IA. */
 export function fraseHorarios(horaShow = HORA_SHOW) {
   const h = horariosNoche(horaShow);
-  return `La sala abre a las ${h.apertura}. El show empieza a las ${h.show}. Las reservas vencen a las ${h.vencenReservas} (la mesa pasa a otra persona, pero todavía se puede entrar). A las ${h.cierrePuertas} cerramos la puerta y ya no se entra más.`;
+  return `La función está anunciada a las ${h.show}. La sala abre a las ${h.apertura}: llegás, pedís algo para tomar o picar y te acomodás. Si reservaste, te guardamos la mesa hasta las ${h.vencenReservas}. A las ${h.cierrePuertas} cerramos la puerta y ya no se entra; cuando todos están atendidos, arranca el show, que dura entre una hora y una hora y media.`;
 }
 
 /** El semáforo de la noche (mismo componente en todas las páginas). */
@@ -54,9 +57,9 @@ export function semaforoHTML(horaShow = HORA_SHOW, aria = 'Horarios de la noche'
           <span class="semaforo__label">${label}</span>
         </div>`;
   return `<div class="semaforo" aria-label="${aria}">${
-    fila('verde', h.apertura, 'Abre la sala — vení tempranito')}${
-    fila('amarillo', h.show, 'Empieza el show')}${
-    fila('naranja', h.vencenReservas, 'Vencen las reservas: la mesa pasa a otro')}${
-    fila('rojo', h.cierrePuertas, 'Cierre de puertas: no se entra más')}
+    fila('verde', h.apertura, 'Abrimos — vení tempranito')}${
+    fila('amarillo', h.show, 'Bien, justito')}${
+    fila('naranja', h.vencenReservas, 'Vencen las reservas')}${
+    fila('rojo', h.cierrePuertas, 'No se entra más')}
       </div>`;
 }

@@ -25,7 +25,7 @@ const FAQ = [
   ['¿Tengo que consumir algo?',
     'No. Podés venir solo a ver el show. Si querés, hay empanadas, cervezas artesanales tiradas, latas y opciones sin alcohol.'],
   ['¿Cuánto dura el show?',
-    `Alrededor de una hora y media. Empieza a las ${H.show}, así que a eso de las 23 estás afuera. Si tenés que volver a otra ciudad, tenelo en cuenta para el viaje.`],
+    `Entre una hora y una hora y media, según cuántos comediantes suban esa noche y cómo se prenda el público. Si tenés que volver a otra ciudad, tenelo en cuenta.`],
   ['¿A qué hora tengo que llegar?',
     fraseHorarios()],
   ['¿Hay que reservar?',
@@ -126,12 +126,12 @@ ${CSS}
       <strong>${H.apertura}</strong>
     </div>
     <div>
-      <small>Show</small>
+      <small>Función</small>
       <strong>${H.show}</strong>
     </div>
     <div>
       <small>Dura</small>
-      <strong>~1 h 30</strong>
+      <strong>1 a 1½ h</strong>
     </div>
   </div>
 </section>
@@ -196,15 +196,17 @@ ${CSS}
     <h2>Horarios de la noche</h2>
     <div class="ads-fondo__grid">
       <article>
-        <h3>Cuatro horas que conviene saber</h3>
+        <h3>El semáforo de la noche</h3>
         ${semaforoHTML(H.show, 'Horarios de la noche')}
       </article>
       <article>
-        <h3>Qué significa cada una</h3>
-        <p><strong>${H.apertura}</strong> · abre la sala. Es la mejor hora para llegar, elegir lugar y pedir algo.</p>
-        <p><strong>${H.show}</strong> · empieza el show. Dura alrededor de una hora y media.</p>
-        <p><strong>${H.vencenReservas}</strong> · vencen las reservas: si no llegaste, tu mesa pasa a otra persona. Todavía se puede entrar.</p>
-        <p><strong>${H.cierrePuertas}</strong> · cierre de puertas: ya no se entra más. La sala es chica y abrir la puerta con el show empezado corta la función.</p>
+        <h3>Sin reloj en mano</h3>
+        <p>
+          Abrimos a las ${H.apertura} para que llegues, pidas una cerveza o unas
+          empanadas y te acomodes: eso también es parte de la noche. Si reservaste,
+          te guardamos la mesa hasta las ${H.vencenReservas}. A las ${H.cierrePuertas}
+          cerramos la puerta y, con todos atendidos, arranca el show.
+        </p>
       </article>
       <article>
         <h3>Qué días</h3>
