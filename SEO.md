@@ -47,6 +47,16 @@ es la marca** que le da autoridad a los dos.
    `FAQ` en la home, `Course` en cursos, breadcrumbs, y el footer enlazando a los dos
    sitios hermanos.
 
+## Dueño de "stand up la plata" (dic 2026)
+
+Search Console (sep–dic 2026) mostró 5 páginas repartiéndose las búsquedas de
+"stand up" sin que ninguna pase del puesto ~5. Ya no hay Google Ads, así que
+**/stand-up-la-plata/ es la única dueña de "stand up la plata"**:
+
+- La home se posiciona por marca: título "Tres Empanadas Comedia | Club de stand up en 43 y 22, La Plata".
+- Todo enlace interno con el texto "stand up en La Plata" apunta a /stand-up-la-plata/ (footer, home, cursos, reservas).
+- Las funciones pasadas llevan noindex a propósito. Los 404 de Search Console son URLs viejas de WordPress que ya redirigen (_redirects en build.mjs).
+
 ## Recomendaciones para los otros dos sitios (los edita quien maneje esos dominios)
 
 Estos cambios no los puedo aplicar desde acá, pero cierran el círculo del clúster:
