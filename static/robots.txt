@@ -7,4 +7,23 @@ Disallow: /panel/
 Disallow: /carta-nueva/
 Disallow: /api/
 
+# Buscadores y asistentes de IA: bienvenidos (para que nos recomienden).
+# Ya entran por la regla de arriba; se nombran para que quede explícito.
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bingbot
+Allow: /
+Disallow: /cocina/
+Disallow: /panel/
+Disallow: /carta-nueva/
+Disallow: /api/
+
 Sitemap: https://tresempanadas.com.ar/sitemap.xml

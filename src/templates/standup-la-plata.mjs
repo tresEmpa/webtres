@@ -10,32 +10,12 @@
  *  marca ("Tres Empanadas Comedia") y todos los enlaces internos con el texto
  *  "stand up en La Plata" apuntan acá, para no repartir la búsqueda entre páginas.
  */
+import { semaforoHTML, HORA_SHOW, fraseHorarios, fraseReservasYPuertas } from '../lib/horarios.mjs';
 import { page } from './layout.mjs';
 
 /** Semáforo de llegada — mismo componente y mismos horarios que home y reservas. */
 function semaforo(aria) {
-  return `<div class="semaforo" aria-label="${aria}">
-        <div class="semaforo__row semaforo__row--verde">
-          <span class="semaforo__dot" aria-hidden="true"></span>
-          <span class="semaforo__hora">21:00</span>
-          <span class="semaforo__label">Tempranito</span>
-        </div>
-        <div class="semaforo__row semaforo__row--amarillo">
-          <span class="semaforo__dot" aria-hidden="true"></span>
-          <span class="semaforo__hora">21:30</span>
-          <span class="semaforo__label">Bien, justito</span>
-        </div>
-        <div class="semaforo__row semaforo__row--naranja">
-          <span class="semaforo__dot" aria-hidden="true"></span>
-          <span class="semaforo__hora">21:45</span>
-          <span class="semaforo__label">Último ingreso</span>
-        </div>
-        <div class="semaforo__row semaforo__row--rojo">
-          <span class="semaforo__dot" aria-hidden="true"></span>
-          <span class="semaforo__hora">22:01</span>
-          <span class="semaforo__label">No se entra más</span>
-        </div>
-      </div>`;
+  return `${semaforoHTML(HORA_SHOW, aria)}`;
 }
 
 const SCHEMA = `<script type="application/ld+json">
@@ -45,7 +25,7 @@ const SCHEMA = `<script type="application/ld+json">
   "mainEntity": [
     {"@type":"Question","name":"¿Dónde hay stand up en La Plata?","acceptedAnswer":{"@type":"Answer","text":"En Tres Empanadas Comedia, Calle 43 N° 1349 esquina 22, en el casco de La Plata. Es la fachada violeta con cortinas amarillas."}},
     {"@type":"Question","name":"¿Qué días hay función?","acceptedAnswer":{"@type":"Answer","text":"Todos los viernes con la Sociedad Platense de Stand Up y muchos jueves con El Rotativo Platense. Alguna vez, un martes."}},
-    {"@type":"Question","name":"¿A qué hora conviene llegar?","acceptedAnswer":{"@type":"Answer","text":"La sala abre 21:00 y conviene llegar temprano. El ingreso cierra 22:01, porque la sala es chica y abrir la puerta con el show empezado corta la función."}},
+    {"@type":"Question","name":"¿A qué hora conviene llegar?","acceptedAnswer":{"@type":"Answer","text":"${fraseHorarios()} Conviene llegar temprano: el cierre de puertas es estricto porque la sala es chica y abrir la puerta con el show empezado corta la función."}},
     {"@type":"Question","name":"¿Cuánto cuesta?","acceptedAnswer":{"@type":"Answer","text":"No hay ticketera ni cobro anticipado. El show es a la gorra: al final cada uno aporta lo que le parezca. Se puede ver el show sin consumir nada."}},
     {"@type":"Question","name":"¿Pueden ir menores?","acceptedAnswer":{"@type":"Answer","text":"No. El humor y el ambiente son para adultos."}}
   ]
@@ -167,7 +147,8 @@ export function renderStandupLaPlata(year) {
         </p>
         ${semaforo('Horarios de llegada')}
         <p>
-          Después de las <strong>22:01</strong> no se entra más. La sala es chica y
+          Las reservas vencen a las <strong>21:45</strong>: si no llegaste, la mesa pasa a otra persona.
+          A las <strong>22:01</strong> cerramos la puerta y no se entra más. La sala es chica y
           abrir la puerta con el show empezado le arruina la función a todos.
         </p>
       </article>

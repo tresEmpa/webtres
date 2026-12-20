@@ -1,4 +1,5 @@
 /** Listado de funciones — port de reservas/index.php */
+import { semaforoHTML, HORA_SHOW, fraseHorarios, fraseReservasYPuertas } from '../lib/horarios.mjs';
 import { page, esc, GOOGLE, estrellaSVG } from './layout.mjs';
 import { eventoCard } from './evento-card.mjs';
 
@@ -16,7 +17,7 @@ const AVISO_ULTIMA_HORA = `
     Consultar por WhatsApp →
   </a>
   <p class="reserva-form__note">
-    Recordá: las reservas vencen 21:45 y después de las 22:01 no se entra más.
+    Recordá: ${fraseReservasYPuertas()}.
   </p>
 </section>`;
 
@@ -83,28 +84,7 @@ const CLAIM = `
 const SEMAFORO_TOP = `
 <div class="horarios-card horarios-card--top" data-tep-estado="NORMAL SIN_FUNCION ULTIMA_HORA">
   <h3>Horarios de la noche</h3>
-  <div class="semaforo">
-    <div class="semaforo__row semaforo__row--verde">
-      <span class="semaforo__dot" aria-hidden="true"></span>
-      <span class="semaforo__hora">21:00</span>
-      <span class="semaforo__label">Abrimos — vení tempranito</span>
-    </div>
-    <div class="semaforo__row semaforo__row--amarillo">
-      <span class="semaforo__dot" aria-hidden="true"></span>
-      <span class="semaforo__hora">21:30</span>
-      <span class="semaforo__label">Bien, justito</span>
-    </div>
-    <div class="semaforo__row semaforo__row--naranja">
-      <span class="semaforo__dot" aria-hidden="true"></span>
-      <span class="semaforo__hora">21:45</span>
-      <span class="semaforo__label">Vencen las reservas</span>
-    </div>
-    <div class="semaforo__row semaforo__row--rojo">
-      <span class="semaforo__dot" aria-hidden="true"></span>
-      <span class="semaforo__hora">22:01</span>
-      <span class="semaforo__label">No se entra más</span>
-    </div>
-  </div>
+  ${semaforoHTML()}
 </div>`;
 
 const EXTRA = `

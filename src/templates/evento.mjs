@@ -1,4 +1,5 @@
 /** Página individual de evento — port de reservas/evento.php */
+import { semaforoHTML, HORA_SHOW, fraseHorarios, fraseReservasYPuertas, horariosNoche } from '../lib/horarios.mjs';
 import { page, esc } from './layout.mjs';
 import {
   fechaHumana, ucfirst, eventoFechasISO, eventoSchemaEstado, hoyISO, reservasAbren, enArchivo,
@@ -52,31 +53,10 @@ const EXTRA = (lugar) => `
   </p>
 </section>`;
 
-const HORARIOS_CARD = `
+const horariosCard = (hora) => `
   <div class="horarios-card" data-tep-estado="NORMAL SIN_FUNCION ULTIMA_HORA">
     <h3>Horarios de la noche</h3>
-    <div class="semaforo">
-      <div class="semaforo__row semaforo__row--verde">
-        <span class="semaforo__dot" aria-hidden="true"></span>
-        <span class="semaforo__hora">21:00</span>
-        <span class="semaforo__label">Abrimos — vení tempranito</span>
-      </div>
-      <div class="semaforo__row semaforo__row--amarillo">
-        <span class="semaforo__dot" aria-hidden="true"></span>
-        <span class="semaforo__hora">21:30</span>
-        <span class="semaforo__label">Bien, justito</span>
-      </div>
-      <div class="semaforo__row semaforo__row--naranja">
-        <span class="semaforo__dot" aria-hidden="true"></span>
-        <span class="semaforo__hora">21:45</span>
-        <span class="semaforo__label">Vencen las reservas</span>
-      </div>
-      <div class="semaforo__row semaforo__row--rojo">
-        <span class="semaforo__dot" aria-hidden="true"></span>
-        <span class="semaforo__hora">22:01</span>
-        <span class="semaforo__label">No se entra más</span>
-      </div>
-    </div>
+    ${semaforoHTML(hora)}
   </div>`;
 
 /**
@@ -279,12 +259,14 @@ export function renderEvento(ev, lugar, year, now = new Date()) {
 
   const eventSchema = {
     '@context': 'https://schema.org',
-    '@type': 'Event',
+    '@type': 'ComedyEvent',
     name: ev.nombre_show,
+    inLanguage: 'es',
     url: `https://tresempanadas.com.ar/reservas/${ev.id}/`,
     description: ev.descripcion || '',
     startDate: isoStart,
     endDate: isoEnd,
+    doorTime: isoStart ? isoStart.replace(/T\d{2}:\d{2}/, 'T' + horariosNoche(ev.hora).apertura) : undefined,
     eventStatus: schemaStatus,
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     location: {
@@ -368,7 +350,7 @@ export function renderEvento(ev, lugar, year, now = new Date()) {
   <section class="evento-aviso evento-aviso--completo" data-tep-estado="NORMAL SIN_FUNCION ULTIMA_HORA">
     <span class="tep-ultima-hora__hora">Reservas cerradas</span>
     <h2>Ya no tomamos reservas, pero quedan bancos y banquetas</h2>
-    <p>Los asignamos por estricto orden de llegada. Abrimos a las 21 h y el show empieza ${esc(ev.hora)}. A la gorra.</p>
+    <p>Los asignamos por estricto orden de llegada. Abrimos a las 21 h y la función es a las ${esc(ev.hora)}. A la gorra.</p>
     <a href="${esc(lugar.google_maps || 'https://share.google/dyTTJVXR25JTlU7kX')}" target="_blank" rel="noopener" class="btn btn-primary">
       Cómo llegar · 43 y 22 →
     </a>
@@ -402,7 +384,7 @@ export function renderEvento(ev, lugar, year, now = new Date()) {
   } else {
     // ACTIVO → formulario. Con guardia JS por si la fecha ya pasó al momento de abrir.
     central = `
-  ${HORARIOS_CARD}
+  ${horariosCard(ev.hora)}
 
   <div id="evento-pasado-aviso" hidden>${pasadoBlock()}</div>
 
@@ -410,7 +392,7 @@ export function renderEvento(ev, lugar, year, now = new Date()) {
        Las reservas web ya no sirven: nadie las está mirando. Se ofrece el
        camino que sí funciona a esa hora, que es escribir por WhatsApp. -->
   <section class="evento-aviso tep-ultima-hora" data-tep-estado="ULTIMA_HORA">
-    <span class="tep-ultima-hora__hora">Hoy · el show empieza ${esc(ev.hora)}</span>
+    <span class="tep-ultima-hora__hora">Hoy · función ${esc(ev.hora)}</span>
     <h2>¿Estás sobre la hora?</h2>
     <p>Consultanos por WhatsApp si quedan lugares. Te contestamos al toque.</p>
     <a href="https://wa.me/${wa}?text=${encodeURIComponent('Hola! Estoy sobre la hora para ' + ev.nombre_show + ' de hoy. ¿Quedan lugares?')}"
@@ -419,7 +401,7 @@ export function renderEvento(ev, lugar, year, now = new Date()) {
       Consultar por WhatsApp →
     </a>
     <p class="reserva-form__note">
-      Recordá: las reservas vencen 21:45 y después de las 22:01 no se entra más.
+      Recordá: ${fraseReservasYPuertas(ev.hora)}.
     </p>
   </section>
 
@@ -465,7 +447,7 @@ export function renderEvento(ev, lugar, year, now = new Date()) {
       <div class="reserva-form__campo reserva-form__campo--full reserva-form__check">
         <label>
           <input type="checkbox" id="acepta" required>
-          <span>Entiendo que las reservas vencen 21:45hs. Después de esa hora, mi mesa pasa a otra persona.</span>
+          <span>Entiendo que las reservas vencen a las ${horariosNoche(ev.hora).vencenReservas}. Después de esa hora, mi mesa pasa a otra persona.</span>
         </label>
       </div>
     </div>
