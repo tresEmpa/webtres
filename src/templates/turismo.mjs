@@ -72,7 +72,7 @@ ${FAQ.map(([q, a]) => `    {"@type":"Question","name":${escJson(q)},"acceptedAns
 </script>`;
 
 const CSS = `<style>
-  .turismo-fotos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin: 1.5rem 0 0; }
+  .turismo-fotos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1.5rem 0 0; }
   .turismo-fotos figure { margin: 0; }
   .turismo-fotos img { width: 100%; height: 220px; object-fit: cover; border-radius: var(--radius, 8px); display: block; }
   .turismo-fotos figcaption { font-size: .9rem; opacity: .8; margin-top: .4rem; }
@@ -178,9 +178,14 @@ ${CSS}
       <figcaption>La fachada violeta de 43 y 22.</figcaption>
     </figure>
     <figure>
-      <img src="/assets/img/interior-publico-800.webp" width="800" height="600" loading="lazy"
-           alt="Sala llena de público durante una función de stand up en Tres Empanadas Comedia">
-      <figcaption>Sala llena, una noche cualquiera.</figcaption>
+      <img src="/assets/img/turismo-previa.webp" width="900" height="675" loading="lazy"
+           alt="Amigos en una mesa con cervezas tiradas antes del show en Tres Empanadas Comedia, La Plata">
+      <figcaption>La previa: una cerveza, algo para picar y charla.</figcaption>
+    </figure>
+    <figure>
+      <img src="/assets/img/turismo-publico-riendo.webp" width="900" height="441" loading="lazy"
+           alt="Público riéndose a carcajadas durante una función de stand up en Tres Empanadas Comedia">
+      <figcaption>Y después, a reírse.</figcaption>
     </figure>
     <figure>
       <img src="/assets/img/cabecera-2-comediante.webp" width="900" height="450" loading="lazy"

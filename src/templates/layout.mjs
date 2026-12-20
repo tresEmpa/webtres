@@ -17,7 +17,7 @@ const DEFAULT_IMAGE = `${BASE_URL}/assets/img/og-default.jpg`;
 export const GOOGLE = {
   nota: '4,9',
   // Redondeado a propósito: no queda viejo con cada reseña nueva.
-  opiniones: 'Casi 200 opiniones',
+  opiniones: 'Más de 200 opiniones',
   url: 'https://share.google/dyTTJVXR25JTlU7kX',
 };
 
