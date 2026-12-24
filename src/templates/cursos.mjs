@@ -67,7 +67,7 @@ const COURSE_SCHEMA = `<script type="application/ld+json">
 ],
 "inLanguage": "es",
 "offers": [
-{ "@type": "Offer", "name": "Curso presencial (jueves 18 a 19:30)", "category": "Paid", "priceCurrency": "ARS", "price": "50000", "url": "https://tresempanadas.com.ar/cursos/" },
+{ "@type": "Offer", "name": "Curso presencial (jueves 18 a 19:30)", "category": "Paid", "priceCurrency": "ARS", "price": "50000", "availability": "https://schema.org/${CURSO_REGULAR_ABIERTO ? 'InStock' : 'SoldOut'}", "url": "https://tresempanadas.com.ar/cursos/" },
 { "@type": "Offer", "name": "Curso online (teoría)", "category": "Free", "priceCurrency": "ARS", "price": "0", "url": "https://aprendestandup.com.ar/notas/" },
 { "@type": "Offer", "name": "Online + práctica los jueves desde las 19:30", "category": "Gorra / Contribución voluntaria", "priceCurrency": "ARS", "price": "0", "url": "https://aprendestandup.com.ar/los-jueves/" }
 ],
