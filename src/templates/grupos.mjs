@@ -88,7 +88,7 @@ ${CSS_TURISMO}
       </p>
       <div class="ads-actions">
         <a class="btn btn-primary" href="${WA}" target="_blank" rel="noopener" data-grupos>Consultar por WhatsApp</a>
-        <a class="btn btn-outline" href="/reservas/">¿Son menos? Reservá gratis</a>
+        <a class="btn btn-outline" href="/reservas/">¿Son menos? Reservá tu mesa</a>
       </div>
     </div>
 
@@ -117,8 +117,7 @@ ${CSS_TURISMO}
         se acomodan, piden algo para tomar y se ríen juntos.
       </p>
       <p>
-        ¿Son menos? Vengan a <a href="/reservas/">una función de la cartelera</a>:
-        reservar es gratis.
+        ¿Son menos? Vengan a <a href="/reservas/">una función de la cartelera</a>.
       </p>
     </div>
     <div class="ads-note">
