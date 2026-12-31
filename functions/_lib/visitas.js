@@ -5,7 +5,7 @@
 
 const TIPOS = new Set(['vista', 'visita', 'reserva', 'whatsapp', 'curso']);
 const BOT = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|python|curl|wget/i;
-const PAGINA = /^\/(?:(?:reservas|cursos|intensivo|stand-up-la-plata|funciones-anteriores|carta|carta-nueva)\/(?:jueves\/|viernes\/)?|reservas\/\d{4}-\d{2}-\d{2}-[a-z0-9-]{1,80}\/)?$/;
+const PAGINA = /^\/(?:(?:reservas|cursos|intensivo|stand-up-la-plata|que-hacer-en-la-plata-de-noche|show-para-grupos|funciones-anteriores|carta|carta-nueva)\/(?:jueves\/|viernes\/)?|reservas\/\d{4}-\d{2}-\d{2}-[a-z0-9-]{1,80}\/)?$/;
 
 /** Sólo páginas con forma conocida: nadie puede llenar la base inventando rutas. */
 export function normalizarPagina(p) {

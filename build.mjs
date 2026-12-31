@@ -21,6 +21,7 @@ import { renderCursos } from './src/templates/cursos.mjs';
 import { renderIntensivo } from './src/templates/intensivo.mjs';
 import { renderStandupLaPlata } from './src/templates/standup-la-plata.mjs';
 import { renderTurismo } from './src/templates/turismo.mjs';
+import { renderGrupos } from './src/templates/grupos.mjs';
 import { renderNotFound } from './src/templates/not-found.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -157,6 +158,7 @@ function sitemap(eventosUpcoming, archivo = []) {
     { loc: `${base}/reservas/jueves/`, freq: 'weekly', pri: '0.9', lastmod: lmDia('jueves') },
     { loc: `${base}/stand-up-la-plata/`, freq: 'weekly', pri: '0.9' },
     { loc: `${base}/que-hacer-en-la-plata-de-noche/`, freq: 'monthly', pri: '0.8' },
+    { loc: `${base}/show-para-grupos/`, freq: 'monthly', pri: '0.8' },
     { loc: `${base}/cursos/`, freq: 'monthly', pri: '0.8' },
     { loc: `${base}/intensivo/`, freq: 'weekly', pri: '0.8' },
     { loc: `${base}/funciones-anteriores/`, freq: 'weekly', pri: '0.5', lastmod: archivo[0]?.fecha || null },
@@ -337,6 +339,7 @@ async function main() {
   // 8) Landing limpia para Google Ads
   await writeFile('stand-up-la-plata/index.html', renderStandupLaPlata(YEAR));
   await writeFile('que-hacer-en-la-plata-de-noche/index.html', renderTurismo(YEAR));
+  await writeFile('show-para-grupos/index.html', renderGrupos(YEAR));
 
   // 9) 404
   await writeFile('404.html', renderNotFound(YEAR));

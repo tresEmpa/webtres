@@ -71,8 +71,9 @@ ${FAQ.map(([q, a]) => `    {"@type":"Question","name":${escJson(q)},"acceptedAns
 }
 </script>`;
 
-const CSS = `<style>
-  .turismo-fotos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1.5rem 0 0; }
+/** También la usa /show-para-grupos/. */
+export const CSS_TURISMO = `<style>
+  .turismo-fotos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1.5rem auto 0; }
   .turismo-fotos figure { margin: 0; }
   .turismo-fotos img { width: 100%; height: 220px; object-fit: cover; border-radius: var(--radius, 8px); display: block; }
   .turismo-fotos figcaption { font-size: .9rem; opacity: .8; margin-top: .4rem; }
@@ -92,7 +93,7 @@ const CSS = `<style>
 
 export function renderTurismo(year) {
   const content = `
-${CSS}
+${CSS_TURISMO}
 <section class="ads-hero">
   <div class="container ads-hero__inner">
     <div class="ads-hero__copy">
@@ -236,6 +237,10 @@ ${FAQ.map(([q, a]) => `    <details>
     <p style="margin-top:1.5rem">
       ¿Te interesa más el stand up en sí? Mirá
       <a href="/stand-up-la-plata/">cómo es el stand up en La Plata en Tres Empanadas</a>.
+    </p>
+    <p id="grupos">
+      ¿Son un contingente de 15 o más? También hacemos
+      <a href="/show-para-grupos/">funciones exclusivas para grupos</a>.
     </p>
   </div>
 </section>
