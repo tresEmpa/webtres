@@ -29,6 +29,7 @@ test('orígenes', () => {
 test('páginas y bots', () => {
   assert.equal(p('/'), '/'); assert.equal(p('/reservas'), '/reservas/');
   assert.equal(p('/reservas/2026-12-18-sociedad-platense-de-stand-up/'), '/reservas/2026-12-18-sociedad-platense-de-stand-up/');
+  assert.equal(p('/show-para-grupos/'), '/show-para-grupos/');
   assert.equal(p('/inventada/'), 'otra'); assert.equal(p('<script>'), 'otra');
   assert.ok(esBot('Googlebot/2.1')); assert.ok(esBot('')); assert.ok(!esBot('Mozilla/5.0 (iPhone) Instagram 158'));
   assert.equal(diaAR(new Date('2026-12-16T02:00:00Z')), '2026-12-15');

@@ -293,6 +293,9 @@ export function renderHome(year, listado = [], now = new Date()) {
     Después de la Catedral, el Museo y las diagonales, vení a conocer el humor platense.
     <a href="/que-hacer-en-la-plata-de-noche/">Descubrí una noche de comedia argentina →</a>
   </p>
+  <p style="margin:.75rem auto 0; max-width: 620px; font-size: 1rem;">
+    ¿Vienen en grupo? <a href="/show-para-grupos/">Hacemos funciones exclusivas para contingentes →</a>
+  </p>
 </section>
 
 <!-- ============= CIERRE ============= -->
