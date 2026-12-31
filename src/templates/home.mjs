@@ -18,7 +18,7 @@ const FAQ_SCHEMA = `<script type="application/ld+json">
     {"@type":"Question","name":"¿Aceptan tarjeta?","acceptedAnswer":{"@type":"Answer","text":"Aceptamos efectivo, tarjeta, QR y transferencia."}},
     {"@type":"Question","name":"¿Puedo ir solo?","acceptedAnswer":{"@type":"Answer","text":"Sí, mucha gente lo hace. Hay barra y siempre se conoce a alguien. La idea es reírse."}},
     {"@type":"Question","name":"¿Pueden venir menores?","acceptedAnswer":{"@type":"Answer","text":"Es para adultos. El humor y el ambiente no son para menores."}},
-    {"@type":"Question","name":"¿Festejos?","acceptedAnswer":{"@type":"Answer","text":"Despedidas, cumples, casamientos, divorcios. Festejamos cualquier cosa, menos velorios. Escribinos por WhatsApp."}}
+    {"@type":"Question","name":"¿Festejos?","acceptedAnswer":{"@type":"Answer","text":"Despedidas, cumples, casamientos, divorcios. Festejamos cualquier cosa, menos velorios. Si son 15 o más, podemos hacer una función privada solo para tu grupo. Escribinos por WhatsApp."}}
   ]
 }
 </script>`;
@@ -265,7 +265,7 @@ export function renderHome(year, listado = [], now = new Date()) {
 
     <div class="info-item">
       <h3>Festejos</h3>
-      <p>Cumples, despedidas, casamientos, divorcios. <strong>Festejamos cualquier cosa, menos velorios.</strong> <a href="https://wa.me/5492215247488?text=Consulta%20por%20festejos">Escribinos</a>.</p>
+      <p>Cumples, despedidas, casamientos, divorcios. <strong>Festejamos cualquier cosa, menos velorios.</strong> <a href="https://wa.me/5492215247488?text=Consulta%20por%20festejos">Escribinos</a>. ¿Son 15 o más? <a href="/show-para-grupos/">Show privado para tu grupo</a>.</p>
     </div>
 
     <div class="info-item">

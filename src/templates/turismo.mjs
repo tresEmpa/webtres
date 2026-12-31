@@ -239,8 +239,8 @@ ${FAQ.map(([q, a]) => `    <details>
       <a href="/stand-up-la-plata/">cómo es el stand up en La Plata en Tres Empanadas</a>.
     </p>
     <p id="grupos">
-      ¿Son un contingente de 15 o más? También hacemos
-      <a href="/show-para-grupos/">funciones exclusivas para grupos</a>.
+      ¿Son 15 o más, por un viaje, un congreso o una jornada? También hacemos
+      <a href="/show-para-grupos/">shows privados para grupos</a>.
     </p>
   </div>
 </section>

@@ -8,9 +8,13 @@
  *  las funciones.
  *
  *  No tiene que interferir con la reserva normal de quien llega por buscadores
- *  (Tres, 30/12/2026): el título apunta a "grupos" y "contingentes", no a "stand
- *  up la plata"; arriba hay salida a /reservas/; y no se enlaza desde /reservas/
- *  ni desde las páginas de función.
+ *  (Tres, 30/12/2026): el título apunta a "show privado", "grupos" y "eventos",
+ *  no a "stand up la plata"; arriba hay salida a /reservas/; y no se enlaza desde
+ *  /reservas/ ni desde las páginas de función (tampoco en el footer de esas).
+ *
+ *  Palabras elegidas del autocompletado de Google (31/12/2026): "show de stand up
+ *  privado", "stand up para fiestas y eventos", "stand up para empresas", "donde
+ *  festejar cumpleaños la plata". "Contingentes" no lo sugiere, pero queda en el texto.
  */
 import { page, GOOGLE } from './layout.mjs';
 import { CSS_TURISMO } from './turismo.mjs';
@@ -25,10 +29,16 @@ const WA = 'https://wa.me/5492215247488?text=' + encodeURIComponent(
 
 /** Misma lista para la página y el schema. */
 const FAQ = [
+  ['¿Dónde se puede hacer un show de stand up privado en La Plata?',
+    'En Tres Empanadas Comedia, Calle 43 N° 1349, esquina 22. Hacemos funciones privadas para grupos de 15 a 30 personas, más o menos, con la sala entera para ustedes. Se consulta por WhatsApp al 221 524-7488.'],
   ['¿Para cuántas personas es?',
     'Entre 15 y 30, más o menos. Si son un par menos o un par más, escribinos igual y lo vemos.'],
   ['¿La sala es solo para nosotros?',
     'Sí. Es una función aparte, sin otro público: la sala es para tu grupo.'],
+  ['¿Sirve para un cumpleaños o una despedida?',
+    'Sí. Si son 15 o más, la función puede ser solo para ustedes. Si son menos, pueden venir a festejar a una función de la cartelera.'],
+  ['¿Y para una empresa o un congreso?',
+    'También: un equipo de trabajo, una salida de fin de año o el grupo que vino a La Plata por un congreso o una jornada. Contanos quiénes son y cuántos.'],
   ['¿Qué días se puede?',
     'El día se acuerda con cada grupo. Decinos cuándo les queda bien y lo vemos.'],
   ['¿Cuánto sale?',
@@ -39,8 +49,6 @@ const FAQ = [
     'Sí, en español y con humor argentino. Si el grupo viene de otro país y entiende bien el español, lo va a disfrutar.'],
   ['¿Pueden ir menores?',
     'No. El humor y el ambiente son para adultos.'],
-  ['¿Dónde es?',
-    'En Tres Empanadas Comedia, Calle 43 N° 1349, esquina 22, La Plata.'],
 ];
 
 const ld = (o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`;
@@ -57,12 +65,18 @@ const SCHEMA = [
     '@context': 'https://schema.org',
     '@type': 'Service',
     '@id': `${URL}#servicio`,
-    name: 'Show de stand up exclusivo para grupos',
+    name: 'Show de stand up privado para grupos y eventos',
     serviceType: 'Función privada de stand up',
-    description: 'Función de stand up en vivo solo para un grupo o contingente, de 15 a 30 personas aproximadamente, en la sala de Tres Empanadas Comedia. Paquete con precio y día a acordar.',
+    description: 'Función de stand up en vivo solo para un grupo, de 15 a 30 personas aproximadamente: cumpleaños, despedidas, empresas, congresos y contingentes de visita. En la sala de Tres Empanadas Comedia. Paquete con precio y día a acordar.',
     url: URL,
     provider: { '@id': 'https://tresempanadas.com.ar/#business' },
     areaServed: { '@type': 'City', name: 'La Plata' },
+    audience: { '@type': 'Audience', audienceType: 'Grupos, empresas, festejos y contingentes de visita' },
+    availableChannel: {
+      '@type': 'ServiceChannel',
+      servicePhone: { '@type': 'ContactPoint', telephone: '+5492215247488', contactType: 'Consultas por WhatsApp' },
+      serviceLocation: { '@id': 'https://tresempanadas.com.ar/#business' },
+    },
   },
   {
     '@context': 'https://schema.org',
@@ -80,11 +94,11 @@ ${CSS_TURISMO}
 <section class="ads-hero">
   <div class="container ads-hero__inner">
     <div class="ads-hero__copy">
-      <p class="ads-kicker">Show exclusivo para grupos</p>
+      <p class="ads-kicker">Show privado para grupos y eventos</p>
       <h1>Una función <span>solo para ustedes.</span></h1>
       <p class="ads-lead">
-        ¿Vienen en grupo a La Plata? Les hacemos una noche de stand up en
-        exclusiva: la sala, los comediantes y las risas, para tu contingente.
+        Una noche de stand up privada en La Plata, para grupos de 15 a 30
+        personas: la sala, los comediantes y las risas, para los tuyos.
       </p>
       <div class="ads-actions">
         <a class="btn btn-primary" href="${WA}" target="_blank" rel="noopener" data-grupos>Consultar por WhatsApp</a>
@@ -111,11 +125,13 @@ ${CSS_TURISMO}
         independiente en La Plata. En una función exclusiva no hay otro público:
         están ustedes, a dos pasos del escenario.
       </p>
-      <p>
-        Sirve para un contingente que está de visita, un viaje organizado, un
-        congreso, un equipo de trabajo o un grupo de amigos numeroso. Llegan,
-        se acomodan, piden algo para tomar y se ríen juntos.
-      </p>
+      <p>Llegan, se acomodan, piden algo para tomar y se ríen juntos. Sirve para:</p>
+      <ul style="margin:0 0 1rem;padding-left:1.2rem;list-style:disc;line-height:1.6">
+        <li><strong>Festejos:</strong> cumpleaños, despedidas, casamientos, divorcios.</li>
+        <li><strong>Empresas:</strong> equipos de trabajo y salidas de fin de año.</li>
+        <li><strong>Congresos y jornadas:</strong> un plan para la noche, después de las charlas.</li>
+        <li><strong>Viajes:</strong> contingentes y grupos que están de visita en La Plata.</li>
+      </ul>
       <p>
         ¿Son menos? Vengan a <a href="/reservas/">una función de la cartelera</a>.
       </p>
@@ -207,8 +223,8 @@ document.querySelectorAll('[data-grupos]').forEach(function (a) {
 `;
 
   return page({
-    title: 'Función privada para grupos y contingentes | Tres Empanadas',
-    description: 'Función exclusiva para contingentes y grupos en Tres Empanadas, La Plata: la sala entera, de 15 a 30 personas, en 43 y 22. Precio y día a acordar.',
+    title: 'Show privado para grupos y eventos | Tres Empanadas, La Plata',
+    description: 'Función privada de stand up para cumpleaños, despedidas, empresas y contingentes: la sala entera, de 15 a 30 personas, en 43 y 22. Precio y día a acordar.',
     url: URL,
     image: 'https://tresempanadas.com.ar/assets/img/interior-publico.jpg',
     bodyClass: 'page-standup-ads page-turismo',
