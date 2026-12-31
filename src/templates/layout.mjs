@@ -315,7 +315,8 @@ ${currentPath === '/' || currentPath.startsWith('/reservas') ? avisoFiestas() : 
           <li><a href="https://aprendestandup.com.ar">Aprende Stand Up — el curso</a></li>
           <li><a href="/funciones-anteriores/">Funciones anteriores</a></li>
           <li><a href="/que-hacer-en-la-plata-de-noche/">¿De visita en La Plata?</a></li>
-        </ul>
+${currentPath.startsWith('/reservas') ? '' : `          <li><a href="/show-para-grupos/">Show privado para grupos</a></li>
+`}        </ul>
       </div>
 
       <div>
